@@ -23,7 +23,7 @@
 
 **3-Stage Zero-TCB Linux eBPF Verifier (`tnum_step` + Exact 3-Slab 5-Domain + Flow-Sensitive `EqSat-AI` + Header-Only `C++20 AVX-512` + `CGO_ENABLED=0` Go + Pure-`Init` Lean 4.37.0, Strictly `0 B` GPU)**
 
-Author: **Jordan D. Endres** (`Independent Researcher`, ORCID [0009-0007-1081-324X](https://orcid.org/0009-0007-1081-324X), [jordanendres.com](https://jordanendres.com))
+Author: **Jordan D. Endres** (`Independent Researcher`, ORCID [0009-0007-1081-324X](https://orcid.org/0009-0007-1081-324X), [jordanendres.com](https://jordanendres.com)) · **Technical Monograph (`CC-BY-4.0`):** [Preprint PDF (`v1.0.0`)](https://github.com/inSeas0n/bpfcert-frontier/releases/download/v1.0.0/bpfcert-frontier-v1.0.0.pdf) · [LaTeX Source (`paper/main.tex`)](paper/main.tex)
 
 > **Affiliation Disclaimer:** This work is independent research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, or Alphabet Inc. Any references to Gemini or Google products denote third-party tools used or evaluated; all trademarks belong to their respective owners.
 
@@ -102,4 +102,5 @@ uv run --no-sync python -m pytest -v
 
 - **Code (`include/`, `src/`, `go/`, `bench/*.py`, `scripts/`, `tests/`):** `MIT` (verbatim SPDX in [LICENSE](LICENSE)).
 - **Formal Proofs, Certificates & Sealed Audit Data (`lean/`, `bench/manifests/`, `bench/results/`):** `CC0-1.0` (verbatim SPDX in [LICENSE-DATA-CC0](LICENSE-DATA-CC0)).
+- **Technical Monograph & Paper Sources (`paper/`):** `CC-BY-4.0` (verbatim SPDX in [LICENSE-DOCS-CC-BY-4.0](LICENSE-DOCS-CC-BY-4.0)).
 - **AI Assistance Disclosure:** Developed with AI assistance from **Gemini 4 Neon xHigh**; all mathematical theorems, 64-bit Z3 `QF_BV` witnesses, emitted Lean 4.37.0 certificates, and C++/Go/Python verification tests were machine-checked independently on CPU.
