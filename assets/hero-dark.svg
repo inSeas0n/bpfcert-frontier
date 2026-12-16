@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 412" width="900" height="412" role="img" aria-label="BPFCert v1.0.0: Proof-Carrying Linux eBPF Abstract Interpreter">
+  <defs>
+    <linearGradient id="bp-d-top" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4DA3FF"/>
+      <stop offset="33%" stop-color="#FF6B6B"/>
+      <stop offset="66%" stop-color="#FFD166"/>
+      <stop offset="100%" stop-color="#2EE59D"/>
+    </linearGradient>
+    <linearGradient id="bp-d-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111622"/>
+      <stop offset="100%" stop-color="#182032"/>
+    </linearGradient>
+    <clipPath id="bp-d-clip">
+      <rect x="2" y="2" width="896" height="408" rx="18"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#bp-d-clip)">
+    <rect x="2" y="2" width="896" height="408" rx="18" fill="url(#bp-d-bg)" stroke="#2E3A52" stroke-width="1.5"/>
+    <rect x="2" y="2" width="896" height="5" fill="url(#bp-d-top)"/>
+    <text x="34" y="54" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="36" font-weight="700" fill="#F3F6FC">BPFCert</text>
+    <rect x="200" y="29" width="84" height="28" rx="14" fill="#1B2E4B" stroke="#3B69B0" stroke-width="1"/>
+    <text x="242" y="48" text-anchor="middle" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#7CC0FF">v1.0.0</text>
+    <rect x="296" y="29" width="118" height="28" rx="14" fill="#133429" stroke="#288A61" stroke-width="1"/>
+    <text x="355" y="48" text-anchor="middle" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#57E8A8">0 B GPU · CPU</text>
+    <text x="34" y="88" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="500" fill="#C2C9D6">Proof-Carrying Linux eBPF Verifier (tnum_step + 3-Slab 5-Domain + EqSat-AI + AVX-512 + Lean 4.37.0)</text>
+
+    <g transform="translate(34,116)">
+      <rect width="406" height="120" rx="14" fill="#1A2336" stroke="#31415E" stroke-width="1.2"/>
+      <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#7CC0FF">ZERO-TCB LEAN 4.37.0 TOWER</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#F3F6FC">46 / 46 + 14 / 14 Certs</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#C2C9D6">0 axioms/cert · 0 Mathlib · 9/9 neg rc=1</text>
+    </g>
+
+    <g transform="translate(460,116)">
+      <rect width="406" height="120" rx="14" fill="#1A2336" stroke="#31415E" stroke-width="1.2"/>
+      <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#57E8A8">XDP/CILIUM + 8 CVEs + 16 ATTACKS</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#F3F6FC">100.0% · 0 FN · 0 FP</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#C2C9D6">8/8 false rejections eliminated · 51.2% pruned</text>
+    </g>
+
+    <g transform="translate(34,252)">
+      <rect width="406" height="120" rx="14" fill="#1A2336" stroke="#31415E" stroke-width="1.2"/>
+      <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#C49BFF">C++20 AVX-512 ZMM16 SPEEDUP</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#F3F6FC">30.43x Step · 8.40x 5D</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#C2C9D6">10.0 us/65K · 0 / 120,015 parity mismatches</text>
+    </g>
+
+    <g transform="translate(460,252)">
+      <rect width="406" height="120" rx="14" fill="#1A2336" stroke="#31415E" stroke-width="1.2"/>
+      <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#FFD166">GO CFG/EqSat-AI + DROP-IN CLI</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#F3F6FC">10.4 us Go · 588 ms Cert</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#C2C9D6">guard_ebpf_program() · CVE-2020..2024 cured</text>
+    </g>
+
+    <text x="34" y="398" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#B5C0D2">Jordan D. Endres (Independent Researcher) · MIT / CC0-1.0 · CGO_ENABLED=0 · Bit-Exact QF_BV(64)</text>
+  </g>
+</svg>

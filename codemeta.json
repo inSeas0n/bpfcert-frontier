@@ -1,0 +1,41 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "BPFCert",
+  "version": "1.0.0",
+  "datePublished": "2026-12-16",
+  "dateModified": "2026-12-16",
+  "description": "Proof-Carrying Linux eBPF Abstract Interpreter (tnum_step + Exact 3-Slab 5-Domain + EqSat-AI + Pure-Init Lean 4.37.0 + C++20 AVX-512 + Zero-Dep Go, strictly 0 B GPU).",
+  "codeRepository": "https://github.com/inSeas0n/bpfcert-frontier",
+  "url": "https://jordanendres.com",
+  "license": [
+    "https://spdx.org/licenses/MIT",
+    "https://spdx.org/licenses/CC0-1.0"
+  ],
+  "programmingLanguage": [
+    "C++",
+    "Go",
+    "Python",
+    "Lean 4"
+  ],
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0007-1081-324X",
+      "givenName": "Jordan D.",
+      "familyName": "Endres",
+      "email": "jdendres93@gmail.com"
+    }
+  ],
+  "keywords": [
+    "ebpf",
+    "linux-kernel",
+    "abstract-interpretation",
+    "tnum",
+    "equality-saturation",
+    "lean4",
+    "z3",
+    "avx-512",
+    "formal-verification"
+  ]
+}

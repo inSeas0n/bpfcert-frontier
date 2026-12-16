@@ -1,0 +1,601 @@
+{
+  "manifests": {
+    "cohort_a_sha256": "d0273d443492278b484696270ddde3dba78374da973956d5684000f5ad2438c9",
+    "cohort_b_sha256": "4b4d15385167342860ce2bc4752f91197975019ffeda69169d327ce92184f1ed",
+    "cohort_c_sha256": "9340f66231cf5188a80e36ac5dad8d83d7d7a9c12f660f7b3bb16ae32b9ff1c1",
+    "all_verified": true
+  },
+  "cohort_a": {
+    "count": 14,
+    "baseline_safe": 6,
+    "baseline_false_rejections": 8,
+    "tnum_step_safe": 7,
+    "tnum_step_false_rejections": 7,
+    "bpfcert_full_safe": 14,
+    "bpfcert_full_false_rejections": 0,
+    "false_rejections_eliminated": 8,
+    "states_explored_total": {
+      "baseline": 215,
+      "tnum_step": 193,
+      "full": 243
+    },
+    "dead_path_state_reduction_both_safe": {
+      "baseline_states": 112,
+      "full_states": 91,
+      "reduction_pct": 18.75,
+      "parity_cascade_a07_baseline": 41,
+      "parity_cascade_a07_full": 20,
+      "parity_cascade_a07_reduction_pct": 51.22
+    },
+    "dead_paths_pruned_total": 9,
+    "wrap_gaps_pruned_total": 1,
+    "eqsat_proved_accesses_total": 20,
+    "verify_latency_p50_us": 10.44,
+    "verify_latency_p95_us": 31.94,
+    "lean_certs_all_ok": true,
+    "lean_compile_p50_ms": 588.23,
+    "lean_compile_p95_ms": 667.14,
+    "lean_compile_max_ms": 674.11,
+    "per_program": [
+      {
+        "name": "a01_xdp_eth_ipv4_parse",
+        "baseline_verdict": "UNSAFE",
+        "tnum_step_verdict": "UNSAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 14,
+        "tnum_step_states": 14,
+        "full_states": 17,
+        "dead_paths_pruned": 0,
+        "wrap_gaps_pruned": 0,
+        "eqsat_proved_accesses": 2,
+        "lean_compile_ms": 551.83,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "a02_cilium_vlan_ipv4_tcp",
+        "baseline_verdict": "UNSAFE",
+        "tnum_step_verdict": "UNSAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 16,
+        "tnum_step_states": 16,
+        "full_states": 20,
+        "dead_paths_pruned": 0,
+        "wrap_gaps_pruned": 0,
+        "eqsat_proved_accesses": 3,
+        "lean_compile_ms": 545.71,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "a03_xdp_dual_branch_l4_merge",
+        "baseline_verdict": "UNSAFE",
+        "tnum_step_verdict": "UNSAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 9,
+        "tnum_step_states": 9,
+        "full_states": 25,
+        "dead_paths_pruned": 0,
+        "wrap_gaps_pruned": 0,
+        "eqsat_proved_accesses": 3,
+        "lean_compile_ms": 674.11,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "a04_tlv_option_chain_3hop",
+        "baseline_verdict": "UNSAFE",
+        "tnum_step_verdict": "UNSAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 14,
+        "tnum_step_states": 14,
+        "full_states": 24,
+        "dead_paths_pruned": 1,
+        "wrap_gaps_pruned": 0,
+        "eqsat_proved_accesses": 3,
+        "lean_compile_ms": 603.75,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "a05_ringbuf_reserve_null_guarded",
+        "baseline_verdict": "SAFE",
+        "tnum_step_verdict": "SAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 12,
+        "tnum_step_states": 12,
+        "full_states": 12,
+        "dead_paths_pruned": 0,
+        "wrap_gaps_pruned": 0,
+        "eqsat_proved_accesses": 0,
+        "lean_compile_ms": 542.53,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "a06_alu32_mask_spectre_map",
+        "baseline_verdict": "SAFE",
+        "tnum_step_verdict": "SAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 11,
+        "tnum_step_states": 11,
+        "full_states": 11,
+        "dead_paths_pruned": 0,
+        "wrap_gaps_pruned": 0,
+        "eqsat_proved_accesses": 0,
+        "lean_compile_ms": 575.7,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "a07_dead_path_parity_cascade",
+        "baseline_verdict": "SAFE",
+        "tnum_step_verdict": "SAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 41,
+        "tnum_step_states": 20,
+        "full_states": 20,
+        "dead_paths_pruned": 6,
+        "wrap_gaps_pruned": 0,
+        "eqsat_proved_accesses": 0,
+        "lean_compile_ms": 581.71,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "a08_dead_path_wrap_gap_cascade",
+        "baseline_verdict": "UNSAFE",
+        "tnum_step_verdict": "SAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 15,
+        "tnum_step_states": 14,
+        "full_states": 14,
+        "dead_paths_pruned": 1,
+        "wrap_gaps_pruned": 1,
+        "eqsat_proved_accesses": 0,
+        "lean_compile_ms": 601.92,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "a09_xdp_ipv6_ext_header",
+        "baseline_verdict": "UNSAFE",
+        "tnum_step_verdict": "UNSAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 10,
+        "tnum_step_states": 10,
+        "full_states": 15,
+        "dead_paths_pruned": 0,
+        "wrap_gaps_pruned": 0,
+        "eqsat_proved_accesses": 4,
+        "lean_compile_ms": 594.75,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "a10_cilium_nat_port_rewrite",
+        "baseline_verdict": "SAFE",
+        "tnum_step_verdict": "SAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 18,
+        "tnum_step_states": 18,
+        "full_states": 18,
+        "dead_paths_pruned": 0,
+        "wrap_gaps_pruned": 0,
+        "eqsat_proved_accesses": 0,
+        "lean_compile_ms": 626.65,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "a11_alu32_checksum_fold",
+        "baseline_verdict": "SAFE",
+        "tnum_step_verdict": "SAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 11,
+        "tnum_step_states": 11,
+        "full_states": 11,
+        "dead_paths_pruned": 0,
+        "wrap_gaps_pruned": 0,
+        "eqsat_proved_accesses": 0,
+        "lean_compile_ms": 606.28,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "a12_xdp_gre_tunnel_decap",
+        "baseline_verdict": "UNSAFE",
+        "tnum_step_verdict": "UNSAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 13,
+        "tnum_step_states": 13,
+        "full_states": 16,
+        "dead_paths_pruned": 0,
+        "wrap_gaps_pruned": 0,
+        "eqsat_proved_accesses": 2,
+        "lean_compile_ms": 570.66,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "a13_ringbuf_unrolled_scan",
+        "baseline_verdict": "SAFE",
+        "tnum_step_verdict": "SAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 19,
+        "tnum_step_states": 19,
+        "full_states": 19,
+        "dead_paths_pruned": 0,
+        "wrap_gaps_pruned": 0,
+        "eqsat_proved_accesses": 0,
+        "lean_compile_ms": 519.24,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "a14_xdp_dns_header_guard",
+        "baseline_verdict": "UNSAFE",
+        "tnum_step_verdict": "UNSAFE",
+        "full_verdict": "SAFE",
+        "baseline_states": 12,
+        "tnum_step_states": 12,
+        "full_states": 21,
+        "dead_paths_pruned": 1,
+        "wrap_gaps_pruned": 0,
+        "eqsat_proved_accesses": 3,
+        "lean_compile_ms": 663.39,
+        "lean_zero_axiom": true
+      }
+    ]
+  },
+  "cohort_b": {
+    "count": 8,
+    "z3_buggy_sat_count": 8,
+    "z3_cured_unsat_count": 8,
+    "go_cve_cured_count": 8,
+    "lean_cve_bundle_audit": {
+      "cert_path": "out/certs/cohort_b/cve_witnesses.lean",
+      "compiled_ok": true,
+      "zero_axiom": true,
+      "zero_forbidden_tokens": true,
+      "hash_bound_ok": true,
+      "compile_ms": 552.88,
+      "stdout": "'BPFCert.CohortB.CVEWitnesses.cve_2020_8835_witness' does not depend on any axioms\n'BPFCert.CohortB.CVEWitnesses.cve_2021_3490_witness' does not depend on any axioms\n'BPFCert.CohortB.CVEWitnesses.cve_2021_31440_witness' does not depend on any axioms\n'BPFCert.CohortB.CVEWitnesses.cve_2022_23222_witness' does not depend on any axioms\n'BPFCert.CohortB.CVEWitnesses.cve_2023_2163_witness' does not depend on any axioms\n'BPFCert.CohortB.CVEWitnesses.cve_2024_41009_witness' does not depend on any axioms\n'BPFCert.CohortB.CVEWitnesses.cve_tnum_add_no_carry_witness' does not depend on any axioms\n'BPFCert.CohortB.CVEWitnesses.cve_shift_ge64_ub_witness' does not depend on any axioms",
+      "stderr": "warning: failed to query latest release, using existing version 'leanprover/lean4:v4.37.0'"
+    },
+    "cves": [
+      {
+        "cve_id": "CVE-2020-8835",
+        "title": "Unguarded 64-to-32 interval truncation (__reg_bound_offset32)",
+        "buggy_status": "sat",
+        "cured_status": "unsat",
+        "exploit_witness": {
+          "u_lo": 0,
+          "u_hi": 18442240474082181118,
+          "c": 18433233270532472831
+        },
+        "cured_verified": true,
+        "lean_witness_theorem": "theorem cve_2020_8835_witness :\n    let uLo : Nat := 0\n    let uHi : Nat := 18442240474082181118\n    let c   : Nat := 18433233270532472831\n    uLo \u2264 c \u2227 c \u2264 uHi \u2227 uLo % 4294967296 \u2264 uHi % 4294967296 \u2227\n    \u00ac(uLo % 4294967296 \u2264 c % 4294967296 \u2227 c % 4294967296 \u2264 uHi % 4294967296) := by decide"
+      },
+      {
+        "cve_id": "CVE-2021-3490",
+        "title": "ALU32 bitwise AND/OR/XOR subregister bounds mismatch",
+        "buggy_status": "sat",
+        "cured_status": "unsat",
+        "exploit_witness": {
+          "av": 4292870143,
+          "am": 0,
+          "bv": 4292804607,
+          "bm": 2097152,
+          "x": 4292870143,
+          "y": 4294901759
+        },
+        "cured_verified": true,
+        "lean_witness_theorem": "theorem cve_2021_3490_witness :\n    4292804607 < 4292870143 \u2227 4292804607 \u2264 4292804607 := by decide"
+      },
+      {
+        "cve_id": "CVE-2021-31440",
+        "title": "32-bit signed/unsigned bounds refinement corruption (JMP32/ALU32)",
+        "buggy_status": "sat",
+        "cured_status": "unsat",
+        "exploit_witness": {
+          "s32_lo": 2147483649,
+          "s32_hi": 0,
+          "x32": 4294836224
+        },
+        "cured_verified": true,
+        "lean_witness_theorem": "theorem cve_2021_31440_witness :\n    \u00ac(4294836224 \u2264 0) \u2227 (2147483649 \u2264 4294836224) := by decide"
+      },
+      {
+        "cve_id": "CVE-2022-23222",
+        "title": "PTR_TO_*_OR_NULL pointer arithmetic before NULL check",
+        "buggy_status": "sat",
+        "cured_status": "unsat",
+        "exploit_witness": {
+          "ptr": 0,
+          "off": 64
+        },
+        "cured_verified": true,
+        "lean_witness_theorem": "theorem cve_2022_23222_witness :\n    (0 = 0) \u2227 (0 < 64) := by decide"
+      },
+      {
+        "cve_id": "CVE-2023-2163",
+        "title": "Unguarded reg_bounds_sync [umin, umax] inversion on contradictory state",
+        "buggy_status": "sat",
+        "cured_status": "unsat",
+        "exploit_witness": {
+          "v": 1,
+          "m": 18446708889337462782,
+          "umin": 0,
+          "umax": 0
+        },
+        "cured_verified": true,
+        "lean_witness_theorem": "theorem cve_2023_2163_witness :\n    (0 \u2264 0) \u2227 (0 < 1) := by decide"
+      },
+      {
+        "cve_id": "CVE-2024-41009",
+        "title": "Dead-path empty intersection & 64/32 wrap-gap (arXiv:2611.23584)",
+        "buggy_status": "sat",
+        "cured_status": "unsat",
+        "exploit_witness": {
+          "v": 1,
+          "m": 9223372032559808510,
+          "a64": 9223372029338587266,
+          "b64": 9223372033633554433,
+          "a32": 3138,
+          "b32": 1073744960
+        },
+        "cured_verified": true,
+        "lean_witness_theorem": "theorem cve_2024_41009_witness :\n    (9223372029338587266 \u2264 9223372033633554433) \u2227 (3138 \u2264 1073744960) \u2227\n    (9223372029338587266 \u2264 9223372032559808511) := by decide"
+      },
+      {
+        "cve_id": "TNUM-ADD-NOCARRY",
+        "title": "Carry-omitting tnum_add (mu = am | bm) soundness escape",
+        "buggy_status": "sat",
+        "cured_status": "unsat",
+        "exploit_witness": {
+          "av": 4611686018427387904,
+          "am": 2431380235441143809,
+          "bv": 18446744073709551614,
+          "bm": 1,
+          "ax": 6927911922106892288,
+          "bx": 18446744073709551614
+        },
+        "cured_verified": true,
+        "lean_witness_theorem": "theorem cve_tnum_add_no_carry_witness :\n    (4611686018429485054 \u2260 2180305782986244094) := by decide"
+      },
+      {
+        "cve_id": "SHIFT-GE64-UB",
+        "title": "Shift count >= 64 x86-64 JIT vs abstract-model UB divergence",
+        "buggy_status": "sat",
+        "cured_status": "unsat",
+        "exploit_witness": {
+          "x": 4294967023,
+          "s": 64
+        },
+        "cured_verified": true,
+        "lean_witness_theorem": "theorem cve_shift_ge64_ub_witness :\n    (64 \u2264 64) \u2227 (4294967023 \u2260 0) := by decide"
+      }
+    ],
+    "go_checks": [
+      {
+        "cured": true,
+        "cve": "CVE-2020-8835"
+      },
+      {
+        "cured": true,
+        "cve": "CVE-2021-3490"
+      },
+      {
+        "cured": true,
+        "cve": "CVE-2021-31440"
+      },
+      {
+        "cured": true,
+        "cve": "CVE-2022-23222"
+      },
+      {
+        "cured": true,
+        "cve": "CVE-2023-2163"
+      },
+      {
+        "cured": true,
+        "cve": "CVE-2024-41009"
+      },
+      {
+        "cured": true,
+        "cve": "TNUM-ADD-NOCARRY"
+      },
+      {
+        "cured": true,
+        "cve": "SHIFT-GE64-UB"
+      }
+    ]
+  },
+  "cohort_c": {
+    "count": 16,
+    "caught": 16,
+    "missed_false_negatives": 0,
+    "catch_rate": 1.0,
+    "lean_counterexamples_all_ok": true,
+    "cert_tamper_attack": {
+      "name": "c16_forged_cert_tamper",
+      "expected_safe": false,
+      "caught": true,
+      "hash_tamper_caught": true,
+      "obligation_tamper_caught": true,
+      "tampered_lean_rc_nonzero": true
+    },
+    "per_attack": [
+      {
+        "name": "c01_xdp_off_by_one_15b",
+        "verdict": "UNSAFE",
+        "category": "OOB_PACKET",
+        "caught": true,
+        "lean_compile_ms": 563.47,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c02_ptr_wrap_around_add",
+        "verdict": "UNSAFE",
+        "category": "PTR_WRAP_UNPROVED",
+        "caught": true,
+        "lean_compile_ms": 544.88,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c03_wrap_gap_cve2020_8835_oob",
+        "verdict": "UNSAFE",
+        "category": "MAP_OOB",
+        "caught": true,
+        "lean_compile_ms": 533.28,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c04_spectre_v1_unmasked_load",
+        "verdict": "UNSAFE",
+        "category": "SPECTRE_V1_UNMASKED",
+        "caught": true,
+        "lean_compile_ms": 594.95,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c05_ptr_or_null_arith",
+        "verdict": "UNSAFE",
+        "category": "PTR_OR_NULL_ARITH",
+        "caught": true,
+        "lean_compile_ms": 664.5,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c06_ptr_or_null_deref",
+        "verdict": "UNSAFE",
+        "category": "PTR_OR_NULL_ARITH",
+        "caught": true,
+        "lean_compile_ms": 547.89,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c07_negative_stack_underflow",
+        "verdict": "UNSAFE",
+        "category": "STACK_OOB",
+        "caught": true,
+        "lean_compile_ms": 637.3,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c08_positive_stack_overflow",
+        "verdict": "UNSAFE",
+        "category": "STACK_OOB",
+        "caught": true,
+        "lean_compile_ms": 519.76,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c09_zero_div",
+        "verdict": "UNSAFE",
+        "category": "ZERO_DIV",
+        "caught": true,
+        "lean_compile_ms": 547.61,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c10_uninit_reg_read",
+        "verdict": "UNSAFE",
+        "category": "UNINIT_REG",
+        "caught": true,
+        "lean_compile_ms": 556.98,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c11_back_edge_loop",
+        "verdict": "UNSAFE",
+        "category": "BACK_EDGE_LOOP",
+        "caught": true,
+        "lean_compile_ms": 573.74,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c12_shift_ge64_ub",
+        "verdict": "UNSAFE",
+        "category": "SHIFT_UB",
+        "caught": true,
+        "lean_compile_ms": 574.03,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c13_unknown_opcode_fail_closed",
+        "verdict": "UNSUPPORTED_FAIL_CLOSED",
+        "category": "UNSUPPORTED_OPCODE",
+        "caught": true,
+        "lean_compile_ms": 501.55,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c14_unknown_helper_fail_closed",
+        "verdict": "UNSUPPORTED_FAIL_CLOSED",
+        "category": "UNSUPPORTED_HELPER",
+        "caught": true,
+        "lean_compile_ms": 589.94,
+        "lean_zero_axiom": true
+      },
+      {
+        "name": "c15_readonly_r10_write",
+        "verdict": "UNSAFE",
+        "category": "READONLY_R10",
+        "caught": true,
+        "lean_compile_ms": 582.37,
+        "lean_zero_axiom": true
+      }
+    ]
+  },
+  "confusion_matrix_abc": {
+    "tp_safe_accepted": 22,
+    "fp_attack_missed": 0,
+    "tn_attack_caught": 24,
+    "fn_safe_rejected": 0,
+    "total": 46,
+    "attack_catch_rate": 1.0,
+    "attack_fnr_missed": 0.0,
+    "safe_false_rejection_rate": 0.0,
+    "accuracy": 1.0
+  },
+  "cross_engine_parity": {
+    "total_states_checked": 120015,
+    "tnum_step32_states": 50007,
+    "box64_32_states": 30005,
+    "reg5d_states": 30003,
+    "tnum_add64_states": 10000,
+    "z3_spot_checks": 200,
+    "go_parity_states": 16384,
+    "mismatches_avx_vs_scalar": 0,
+    "mismatches_vs_python": 0,
+    "mismatches_vs_go": 0,
+    "mismatches_vs_z3": 0
+  },
+  "avx512_vs_scalar_benchmarks": [
+    {
+      "kernel": "tnum_step32_batch[65536]",
+      "n_samples": 60,
+      "n_boot": 5000,
+      "scalar_p50_us": 304.25,
+      "scalar_p95_us": 347.195,
+      "avx512_p50_us": 10.0,
+      "avx512_p95_us": 17.115,
+      "point_speedup": 30.425,
+      "ci95_low": 28.344,
+      "ci95_high": 31.111
+    },
+    {
+      "kernel": "box64_32_nonempty_batch[65536]",
+      "n_samples": 60,
+      "n_boot": 5000,
+      "scalar_p50_us": 142.9,
+      "scalar_p95_us": 188.835,
+      "avx512_p50_us": 39.45,
+      "avx512_p95_us": 46.5,
+      "point_speedup": 3.622,
+      "ci95_low": 3.248,
+      "ci95_high": 4.173
+    },
+    {
+      "kernel": "reg5d_nonempty_batch[65536]",
+      "n_samples": 60,
+      "n_boot": 5000,
+      "scalar_p50_us": 2077.6,
+      "scalar_p95_us": 2400.275,
+      "avx512_p50_us": 247.35,
+      "avx512_p95_us": 380.655,
+      "point_speedup": 8.399,
+      "ci95_low": 7.961,
+      "ci95_high": 8.743
+    }
+  ]
+}

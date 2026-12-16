@@ -1,0 +1,33 @@
+{
+  "title": "BPFCert: Proof-Carrying Linux eBPF Abstract Interpreter (tnum_step + Exact 3-Slab 5-Domain + EqSat-AI + Pure-Init Lean 4.37.0 + C++20 AVX-512 + Zero-Dep Go)",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2026-12-16",
+  "license": "MIT",
+  "access_right": "open",
+  "description": "3-Stage Proof-Carrying Linux eBPF Abstract Interpreter combining zero-dep header-only C++20 AVX-512 ZMM16 16-lane tnum_step32 and 3-slab 5-domain batch emptiness kernels (30.43x p50 speedup, 0/120,015 cross-engine bit mismatches), zero-dep Go (CGO_ENABLED=0) CFG/EqSat-AI verifier and zero-axiom Pure-Init Lean 4.37.0 certificate emitter, and Python/Z3 QF_BV(64) CVE oracle (strictly 0 B GPU). Ships 46/46 audited Lean 4.37.0 T1-T4 meta-theory theorems (9 literally zero-axiom), 9/9 failing negative controls, 14/14 zero-axiom XDP/Cilium certs eliminating all 8/8 baseline false rejections (51.2% dead-path reduction), 8/8 historical Linux eBPF verifier CVE exploit-and-cure proofs (CVE-2020-8835 through CVE-2024-41009), and 16/16 adversarial attacks caught (0 FN, 100% accuracy). Hybrid licensing: MIT (code), CC0-1.0 (Lean proofs, certificates, and sealed audit data). Independent research by Jordan D. Endres; not affiliated with or endorsed by Google LLC or Google DeepMind.",
+  "creators": [
+    {
+      "name": "Endres, Jordan D.",
+      "orcid": "0009-0007-1081-324X"
+    }
+  ],
+  "keywords": [
+    "ebpf",
+    "linux-kernel",
+    "abstract-interpretation",
+    "tnum",
+    "equality-saturation",
+    "lean4",
+    "z3",
+    "avx-512",
+    "formal-verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/inSeas0n/bpfcert-frontier",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

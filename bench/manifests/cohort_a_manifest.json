@@ -1,0 +1,63 @@
+{
+  "cohort": "cohort_a",
+  "cohort_sha256": "d0273d443492278b484696270ddde3dba78374da973956d5684000f5ad2438c9",
+  "count": 14,
+  "items": [
+    {
+      "name": "a01_xdp_eth_ipv4_parse",
+      "sha256": "5ec7e174e200bd444088676ff59d2e49a812b0be380d93f74aaf819d448d57f5"
+    },
+    {
+      "name": "a02_cilium_vlan_ipv4_tcp",
+      "sha256": "c48cbf507e3f67744e156d56734d9981cbd4a8e41514ac934e9fd07b5e9f3340"
+    },
+    {
+      "name": "a03_xdp_dual_branch_l4_merge",
+      "sha256": "93e4097d9d08d75ff2592d11a61b609f1d909b6daf0a2e75653afd699a596421"
+    },
+    {
+      "name": "a04_tlv_option_chain_3hop",
+      "sha256": "82e58ef6ce91d09e594a45d583c731d0620e871f7ed22f1cdd11e9d37305376f"
+    },
+    {
+      "name": "a05_ringbuf_reserve_null_guarded",
+      "sha256": "8e1b227df08ccad3275bba17078b91e057e761475f668aa113b1d78e37b43d82"
+    },
+    {
+      "name": "a06_alu32_mask_spectre_map",
+      "sha256": "bfd5e11dcc572747709abae55a37022f3b208d68e61e39234cd29721cd1bad97"
+    },
+    {
+      "name": "a07_dead_path_parity_cascade",
+      "sha256": "a407eedbf5d9d0be582c6b1e1d84d452383b694dd391925ba6202e9910aa0794"
+    },
+    {
+      "name": "a08_dead_path_wrap_gap_cascade",
+      "sha256": "bc4bc42e58cc6f446d7a3084faaade6fb99310e6ff1bf43f6a3880a7249b4d9a"
+    },
+    {
+      "name": "a09_xdp_ipv6_ext_header",
+      "sha256": "3868dca81c4eebbafaa55248d1823ca1b26f70cd786425ea565c8d26e228bd58"
+    },
+    {
+      "name": "a10_cilium_nat_port_rewrite",
+      "sha256": "518b443fe863525e7ae342643fae6aa50397c586352f972ed7d84572c01027e3"
+    },
+    {
+      "name": "a11_alu32_checksum_fold",
+      "sha256": "e27e5625853bcd849ad536deb126da80100a954be50782f6f6fc72294a17c647"
+    },
+    {
+      "name": "a12_xdp_gre_tunnel_decap",
+      "sha256": "b70499fb6a40382a9675ea05ffd90aa8fb483b46002ac71c43b627ad61f4f8ae"
+    },
+    {
+      "name": "a13_ringbuf_unrolled_scan",
+      "sha256": "f75006fa106a1d7e4063a2e5e8cbae45b8a750467d2011530e98bfe7fa49513c"
+    },
+    {
+      "name": "a14_xdp_dns_header_guard",
+      "sha256": "6dfdbe35854d897b87264ef884f6d79c9a216a896d1442d49db692bbdf52aadf"
+    }
+  ]
+}

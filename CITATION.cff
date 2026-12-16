@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use BPFCert or its Lean 4.37.0 proofs/certificates, please cite this work."
+title: "BPFCert: Proof-Carrying Linux eBPF Abstract Interpreter (tnum_step + Exact 3-Slab 5-Domain + EqSat-AI + Pure-Init Lean 4.37.0 + C++20 AVX-512 + Zero-Dep Go)"
+version: "1.0.0"
+date-released: "2026-12-16"
+type: software
+authors:
+  - family-names: "Endres"
+    given-names: "Jordan D."
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+    email: "jdendres93@gmail.com"
+url: "https://jordanendres.com"
+repository-code: "https://github.com/inSeas0n/bpfcert-frontier"
+license:
+  - MIT
+  - CC0-1.0
+keywords:
+  - ebpf
+  - linux-kernel
+  - abstract-interpretation
+  - tnum
+  - equality-saturation
+  - lean4
+  - z3
+  - avx-512
+  - formal-verification

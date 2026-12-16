@@ -1,0 +1,39 @@
+{
+  "cohort": "cohort_b",
+  "cohort_sha256": "4b4d15385167342860ce2bc4752f91197975019ffeda69169d327ce92184f1ed",
+  "count": 8,
+  "items": [
+    {
+      "name": "CVE-2020-8835",
+      "sha256": "46e7147247f89aa090810b46087e623438999da1989782d4f196bb3a12df5382"
+    },
+    {
+      "name": "CVE-2021-3490",
+      "sha256": "3ac257d31191c20d6f40f49faf453a536a652f62924a3f35ea4ad10ce1cba2ef"
+    },
+    {
+      "name": "CVE-2021-31440",
+      "sha256": "44382cfcb96a2c0d4aea87e021e646c5a28e324fec8c142a7d4eee56629b7bb1"
+    },
+    {
+      "name": "CVE-2022-23222",
+      "sha256": "f5e6bf59f68c788025fa662efa9be68de83d4c75dd9bdbc1aaac5ff06a8c3ded"
+    },
+    {
+      "name": "CVE-2023-2163",
+      "sha256": "f9a4b440b12c74b5bfa493be6cbeef12d8bc50cd06164a6e5a642d94389738ee"
+    },
+    {
+      "name": "CVE-2024-41009",
+      "sha256": "0a6f0b42b23d56dc890780803185f2b2133d6f63cada1737b1b5404380ec1692"
+    },
+    {
+      "name": "TNUM-ADD-NOCARRY",
+      "sha256": "090b80865aa221b92781e4c5d21326927dab559a91272f4bd04085b4a7ee231e"
+    },
+    {
+      "name": "SHIFT-GE64-UB",
+      "sha256": "b4a7854ec07bc458e478e94dbc7afd65324bb1770981863867d02eea7034d4ec"
+    }
+  ]
+}

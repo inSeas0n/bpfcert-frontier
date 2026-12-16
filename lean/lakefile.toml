@@ -1,0 +1,24 @@
+name = "BPFCert"
+version = "0.1.0"
+defaultTargets = [
+  "TnumGaloisAndStep",
+  "FiveDomainThreeSlab",
+  "TnumArithmeticAndCVEGates",
+  "EqSatAIAndCertTemplate",
+  "VerifyAxioms"
+]
+
+[[lean_lib]]
+name = "TnumGaloisAndStep"
+
+[[lean_lib]]
+name = "FiveDomainThreeSlab"
+
+[[lean_lib]]
+name = "TnumArithmeticAndCVEGates"
+
+[[lean_lib]]
+name = "EqSatAIAndCertTemplate"
+
+[[lean_lib]]
+name = "VerifyAxioms"

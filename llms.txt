@@ -1,0 +1,15 @@
+# BPFCert (`inSeas0n/bpfcert-frontier`, v1.0.0)
+> Proof-Carrying Linux eBPF Abstract Interpreter (`tnum_step` + Exact 3-Slab 5-Domain + `EqSat-AI` + Header-Only `C++20 AVX-512` + Zero-Dep Go + Pure-`Init` Lean 4.37.0, Strictly `0 B` GPU). Independent research by Jordan D. Endres (ORCID `0009-0007-1081-324X`, https://jordanendres.com); not affiliated with or endorsed by Google LLC or Google DeepMind.
+
+## Core Entrypoints
+- [README.md](README.md): Quickstart, 1-line `guard_ebpf_program` gate, CLI reference, and sealed Phase-0/1 tables.
+- [src/bpfcert/shim.py](src/bpfcert/shim.py) & [src/bpfcert/cli.py](src/bpfcert/cli.py): Drop-in Python gate (`guard_ebpf_program`, `verify_program`) and CLI (`bpfcert verify`, `bpfcert audit-cves`, `bpfcert audit-summary`).
+- [include/bpfcert/tnum_step_zmm16.hpp](include/bpfcert/tnum_step_zmm16.hpp): Header-only `C++20 AVX-512` `ZMM16` 16-lane `tnum_step32` & 3-slab 5-domain kernel (`30.43x` speedup, `0/120,015` mismatches).
+- [go/cmd/bpfcert/main.go](go/cmd/bpfcert/main.go): Zero-dep Go (`CGO_ENABLED=0`) eBPF CFG/`EqSat-AI` verifier & zero-axiom Lean 4.37.0 certificate emitter.
+- [lean/VerifyAxioms.lean](lean/VerifyAxioms.lean): Pure-`Init` Lean 4.37.0 `T1`-`T4` tower (`46/46` theorems, `9` empty-axiom, `9/9` failing `lean/neg/*.lean` controls).
+- [bench/results/PHASE1_AUDIT_SUMMARY.md](bench/results/PHASE1_AUDIT_SUMMARY.md): Sealed 3-cohort audit (`14/14` SAFE XDP/Cilium, `8/8` CVEs cured, `16/16` attacks caught, `0` FN).
+
+## Reproducible Verification (`0 B` GPU)
+- `CGO_ENABLED=0 go -C go test -v ./...`
+- `lake -d lean build && lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean`
+- `uv sync --extra dev && uv run --no-sync python -m pytest -v`
