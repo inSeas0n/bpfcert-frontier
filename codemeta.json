@@ -7,6 +7,7 @@
   "dateModified": "2026-12-16",
   "description": "Proof-Carrying Linux eBPF Abstract Interpreter (tnum_step + Exact 3-Slab 5-Domain + EqSat-AI + Pure-Init Lean 4.37.0 + C++20 AVX-512 + Zero-Dep Go, strictly 0 B GPU).",
   "codeRepository": "https://github.com/inSeas0n/bpfcert-frontier",
+  "identifier": "https://doi.org/10.5281/zenodo.25272505",
   "url": "https://jordanendres.com",
   "license": [
     "https://spdx.org/licenses/MIT",
