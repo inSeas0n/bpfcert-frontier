@@ -1,36 +1,35 @@
 % SPDX-License-Identifier: CC-BY-4.0
-\documentclass[10pt]{article}
-\usepackage{jdendres-report}
-\setlength{\headheight}{19pt}
-\linespread{1.05}
-\setlength{\parskip}{3.0pt plus 0.8pt minus 0.6pt}
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\floatsep}{6pt plus 2pt minus 1.5pt}
-\setlength{\intextsep}{8pt plus 2pt minus 1.5pt}
-\setlist{leftmargin=1.4em,itemsep=1.2pt,topsep=1.8pt,parsep=0.4pt}
-\titlespacing*{\section}{0pt}{10pt plus 2.5pt minus 1.5pt}{3.5pt plus 0.8pt}
-\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 1pt}{2pt plus 0.8pt}
+\documentclass[9pt,letterpaper]{article}
+\usepackage[nature]{jdendres-report}
 \usepackage{tikz}
 
-\jdCategory{TECHNICAL MONOGRAPH}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\jdCategory{PROOF-CARRYING EBPF VERIFICATION \& AVX-512 ABSTRACT INTERPRETATION}
 \jdVersion{v1.0.0}
 \jdDate{December 16, 2026}
+\jdVerify{46 Lean~4.37.0 Thms $\cdot$ 9 Neg.\ Controls}
+\jdLicense{MIT / CC0-1.0 / CC-BY-4.0}
+\jdMetric{30.43$\times$ AVX-512 $\cdot$ 14/14 SAFE $\cdot$ 0\% FNR}
 \jdRunningTitle{BPFCert: Proof-Carrying Linux eBPF Abstract Interpreter}
 \jdRepo{https://github.com/inSeas0n/bpfcert-frontier}{github.com/inSeas0n/bpfcert-frontier}
 \jdDoi{https://doi.org/10.5281/zenodo.25272505}{10.5281/zenodo.25272505}
 \jdWeb{https://jordanendres.com}{jordanendres.com}
-\jdTitle{BPFCert: Proof-Carrying Linux eBPF Abstract Interpretation via Exact 3-Slab 5-Domain Emptiness, Flow-Sensitive EqSat-AI, Bare-Metal AVX-512, and Zero-Axiom Lean 4.37.0}
+\jdTitle{BPFCert: Proof-Carrying Linux eBPF Abstract Interpretation via Exact 3-Slab 5-Domain Emptiness, Flow-Sensitive EqSat-AI, Bare-Metal AVX-512, and Zero-Axiom Lean~4.37.0}
+\jdSummary{Static verification of Linux \texttt{eBPF} programs confronts three coupled walls: non-relational domains suffer false rejections on multi-hop \texttt{XDP}/\texttt{Cilium} pointer chains and miss 64/32-bit wrap-gap emptiness, uncertified reduced-product transfers produce recurring kernel verifier CVEs (\texttt{CVE-2020-8835} through \texttt{CVE-2024-41009}), and in-kernel C analyzers or SMT solvers leave a large uncertified Trusted Computing Base (TCB). Here we present \textbf{BPFCert} (\texttt{v1.0.0}), a CPU-only (\texttt{0~B} GPU) proof-carrying Linux eBPF abstract interpreter. A pure \texttt{Init}-only Lean~4.37.0 proof tower (\texttt{T1}--\texttt{T4}, 46 audited theorems, 9 zero-axiom, 0~Mathlib, 9/9 failing negative controls) certifies \texttt{tnum\_step}, proves an exact 3-Slab 5-Domain Joint Emptiness Theorem over $\texttt{tnum} \times \texttt{u64} \times \texttt{s64} \times \texttt{u32} \times \texttt{s32}$, and mechanizes flow-sensitive \texttt{EqSat-AI} wrap-free pointer congruence and CVE guards. A zero-dependency C++20 \texttt{AVX-512 ZMM16} engine achieves $30.43\times$ speedup on \texttt{tnum\_step32} ($10.00\,\mu\mathrm{s}$ vs.\ $304.25\,\mu\mathrm{s}$), $3.62\times$ on \texttt{box64\_32}, and $8.40\times$ on \texttt{reg5d} over $65{,}536$-state batches with 0/120{,}015 bit mismatches across C++, Go, Python, and Z3 \texttt{QF\_BV}. A \texttt{CGO\_ENABLED=0} Go verifier eliminates 8/8 Cohort~A false rejections (14/14 SAFE, 51.22\% \texttt{a07} pruning, Go p50 $10.44\,\mu\mathrm{s}$), emits standalone literally zero-axiom SHA-256-bound Lean~4.37.0 certificates (p50 $588.23\,\mathrm{ms}$), cures 8/8 CVE classes, and blocks 16/16 adversarial attacks (\texttt{TP=22, FP=0, TN=24, FN=0}).}
 
 \begin{document}
 \jdMakeTitle
 
-\begin{jdabstract}
-Static verification of Linux extended Berkeley Packet Filter (\texttt{eBPF}) programs confronts three coupled walls: (1)~non-relational domains suffer false rejections on \texttt{XDP}/\texttt{Cilium} pointer-offset chains and miss 64/32-bit wrap-gap emptiness, (2)~historical verifier vulnerabilities (\texttt{CVE-2020-8835} through \texttt{CVE-2024-41009}) arise from uncertified reduced-product and subregister transfer bugs, and (3)~in-kernel C analyzers and SMT verifiers leave a large uncertified Trusted Computing Base (TCB).
-
-We present \textbf{BPFCert} (\texttt{v1.0.0}), a three-stage, CPU-only (\texttt{0~B} GPU) proof-carrying Linux eBPF abstract interpreter. First, a pure \texttt{Init}-only \textbf{Lean~4.37.0} proof tower (\texttt{T1}--\texttt{T4}, \textbf{46 audited theorems}, \texttt{9} zero-axiom, \texttt{0} Mathlib, \texttt{0 sorryAx}, \texttt{0 native\_decide}, \texttt{0 bv\_decide}) paired with \textbf{9/9 failing negative controls} (\texttt{rc=1}) certifies the $O(1)$ bitwise step operator \texttt{tnum\_step}, proves an exact \textbf{3-Slab 5-Domain Joint Emptiness Theorem} over $\texttt{tnum} \times \texttt{u64} \times \texttt{s64} \times \texttt{u32} \times \texttt{s32}$, certifies Linux \texttt{tnum\_add} carry propagation and CVE guards, and proves flow-sensitive \texttt{EqSat-AI} wrap-free relational pointer congruence. Second, a zero-dependency header-only \textbf{C++20 AVX-512 \texttt{ZMM16}} batch engine with scalar fallback achieves \textbf{30.43$\times$} speedup on \texttt{tnum\_step32} (\texttt{10.00~$\mu$s} vs.\ \texttt{304.25~$\mu$s}, 95\% CI \texttt{[28.34$\times$, 31.11$\times$]}), \textbf{3.62$\times$} on \texttt{box64\_32}, and \textbf{8.40$\times$} on full 5-domain \texttt{reg5d} across \texttt{65{,}536}-state batches, with \textbf{0/120{,}015 bit mismatches} across C++ AVX-512, C++ scalar, Go, Python, and live Z3 \texttt{QF\_BV}. Third, a zero-dependency Go (\texttt{CGO\_ENABLED=0}) verifier eliminates \textbf{8/8 baseline false rejections} on Cohort~A (\textbf{14/14 SAFE}, \texttt{51.22\%} dead-path state reduction on \texttt{a07}, Go \texttt{p50 = 10.44~$\mu$s}), emits standalone zero-axiom Lean~4.37.0 certificates (\texttt{p50 = 588.23~ms}) bound to 256-bit SHA-256 digests, cures \textbf{8/8 historical CVE classes} (\texttt{8/8} Z3 \texttt{sat} exploits vs.\ \texttt{8/8} \texttt{unsat} proofs), and catches \textbf{16/16 adversarial attacks} including forged certificate tampering (\texttt{TP=22, FP=0, TN=24, FN=0}; \texttt{0.0\%} security FNR).
-\end{jdabstract}
-
-\jdkpistrip{46 Lean + 9 Neg}{Pure \texttt{Init} 4.37.0 (9 zero-axiom; 0 Mathlib)}{14/14 SAFE (0 FR)}{8/8 false rejections fixed; 51.2\% \texttt{a07} pruned}{8/8 CVEs + 16/16 Atk}{\texttt{TP=22, FP=0, TN=24, FN=0} (0\% FNR)}{30.43$\times$ AVX-512}{\texttt{tnum\_step32}; 0 / 120{,}015 bit mismatches}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\naturefullwidth]{assets/fig1_bpfcert_hybrid.pdf}
+  \jdcaptiontwo{Exact 3-slab 5-domain emptiness, flow-sensitive \texttt{EqSat-AI} verification pipeline, cohort ablation, and \texttt{AVX-512 ZMM16} batch acceleration.}{\textbf{a}, Nano Banana~3 studio plate of the three-slab five-domain crystal gate transitioning left-to-right into BPFCert's three verified stages (fail-closed 69-opcode CFG gate, constructive 3-slab + \texttt{EqSat-AI} abstract interpreter with bit-exact \texttt{ZMM16} parity, and standalone zero-axiom Lean~4.37.0 certificate emission). \textbf{b}, Sealed verification pass rates across Cohort~A ablation (Baseline 6/14, +3-Slab 7/14, BPFCert Full 14/14 SAFE) alongside 8/8 cured Linux CVE classes (Cohort~B) and 16/16 blocked red-team attacks (Cohort~C). \textbf{c}, Interleaved C++20 \texttt{AVX-512 ZMM16} paired p50 speedups over scalar C++ at $N=65{,}536$ states ($30.43\times$ on \texttt{tnum\_step32}, $8.40\times$ on \texttt{reg5d}, $3.62\times$ on \texttt{box64\_32}; 0/120{,}015 cross-engine bit mismatches).}
+  \label{fig:bpfcert_hero}
+\end{figure*}
 
 % ============================================================================
 \section{Introduction: The Linux eBPF Soundness, Precision, and TCB Divide}
@@ -40,8 +39,8 @@ We present \textbf{BPFCert} (\texttt{v1.0.0}), a three-stage, CPU-only (\texttt{
 The Linux kernel relies on its in-kernel extended Berkeley Packet Filter (\texttt{eBPF}) static verifier to admit untrusted user-space bytecode directly into Ring~0 for high-throughput networking (\texttt{XDP}, \texttt{Cilium}), observability, and security enforcement. To reason about both arithmetic ranges and bit-level invariants across 64-bit registers and their 32-bit subregisters, the Linux verifier maintains a five-component reduced product \cite{cousot1977abstract,cousot1979systematic} per register: a 64-bit tristate bitvector (\texttt{tnum} \cite{vishwanathan2022tnum}) alongside unsigned and signed intervals at both 64-bit and 32-bit widths ($\texttt{tnum} \times \texttt{u64} \times \texttt{s64} \times \texttt{u32} \times \texttt{s32}$). Despite continuous hardening, production eBPF verification remains trapped between three coupled failure modes:
 
 \begin{enumerate}
-  \item \textbf{Precision walls and undetected dead-path emptiness:} Non-relational packet-cursor tracking rejects valid multi-hop \texttt{XDP}/\texttt{Cilium} header parsers whenever a checked cursor is aliased or advanced across Ethernet, VLAN, IPv4/IPv6, TCP/UDP, GRE, or TLV hops. Simultaneously, pairwise bounds consistency checks miss joint contradictions between \texttt{tnum} bit-masks and interval endpoints \cite{vishwanatha2026tnumstep} as well as cross-width 64/32-bit \emph{wrap-gap} emptiness—such as $x \in [5, 2^{32}+2]$ with $x \bmod 2^{32} \in [3, 4]$—wasting verifier states on unreachable branches and exposing downstream synchronizers to empty-state invariant corruption.
-  \item \textbf{Recurring kernel verifier CVEs from uncertified transfers:} Real-world privilege escalations and memory-corruption vulnerabilities—including unguarded 64-to-32 interval truncation (\texttt{CVE-2020-8835}), \texttt{ALU32} bitwise subregister mismatches (\texttt{CVE-2021-3490}), \texttt{JMP32} signed/unsigned corruption (\texttt{CVE-2021-31440}), arithmetic on unchecked \texttt{PTR\_TO\_*\_OR\_NULL} pointers (\texttt{CVE-2022-23222}), \texttt{reg\_bounds\_sync} interval inversion on contradictory states (\texttt{CVE-2023-2163}), and dead-path empty-intersection escapes (\texttt{CVE-2024-41009})—originate in subtle soundness gaps inside hand-written C abstract transfer functions \cite{vishwanathan2023agni}.
+  \item \textbf{Precision walls and undetected dead-path emptiness:} Non-relational packet-cursor tracking rejects valid multi-hop \texttt{XDP}/\texttt{Cilium} header parsers whenever a checked cursor is aliased or advanced across Ethernet, VLAN, IPv4/IPv6, TCP/UDP, GRE, or TLV hops. Simultaneously, pairwise bounds consistency checks miss joint contradictions between \texttt{tnum} bit-masks and interval endpoints \cite{vishwanatha2026tnumstep} as well as cross-width 64/32-bit \emph{wrap-gap} emptiness---such as $x \in [5, 2^{32}+2]$ with $x \bmod 2^{32} \in [3, 4]$---wasting verifier states on unreachable branches and exposing downstream synchronizers to empty-state invariant corruption.
+  \item \textbf{Recurring kernel verifier CVEs from uncertified transfers:} Real-world privilege escalations and memory-corruption vulnerabilities---including unguarded 64-to-32 interval truncation (\texttt{CVE-2020-8835}), \texttt{ALU32} bitwise subregister mismatches (\texttt{CVE-2021-3490}), \texttt{JMP32} signed/unsigned corruption (\texttt{CVE-2021-31440}), arithmetic on unchecked \texttt{PTR\_TO\_*\_OR\_NULL} pointers (\texttt{CVE-2022-23222}), \texttt{reg\_bounds\_sync} interval inversion on contradictory states (\texttt{CVE-2023-2163}), and dead-path empty-intersection escapes (\texttt{CVE-2024-41009})---originate in subtle soundness gaps inside hand-written C abstract transfer functions \cite{vishwanathan2023agni}.
   \item \textbf{Large uncertified Trusted Computing Base (TCB):} Even when external static analyzers (such as \texttt{PREVAIL}'s Zone-domain verifier \cite{gershuni2019prevail}) or SMT-based checkers (\texttt{Agni} \cite{vishwanathan2023agni}) audit abstract operators, executing the verifier itself leaves thousands of lines of C/C++ or an SMT solver inside the TCB, rather than delivering compact, machine-checkable Proof-Carrying Code \cite{necula1997pcc} checked solely by a minimal proof kernel.
 \end{enumerate}
 
@@ -49,10 +48,10 @@ The Linux kernel relies on its in-kernel extended Berkeley Packet Filter (\textt
 \begin{itemize}
   \item \textbf{Exact 3-Slab 5-Domain Emptiness \& Flow-Sensitive \texttt{EqSat-AI}:} Extending the $O(1)$ bitwise step operator \texttt{tnum\_step} \cite{vishwanatha2026tnumstep} with a constructive three-slab factorization over $(H = \lfloor x/2^{32}\rfloor, L = x \bmod 2^{32})$, BPFCert decides exact joint non-emptiness across all five domains in $O(1)$ bitwise operations (at most $2 \times 2 = 4$ signed-split unsigned box pairs). Coupled with a versioned, flow-sensitive relational e-graph (\texttt{EqSat-AI} \cite{arbore2026eqsatai,willsey2021egg}) enforcing a strict \texttt{no\_wrap} invariant bounded by \texttt{MaxSafePacketOffset = 0xFFFF}, BPFCert eliminates all \texttt{8/8} baseline false rejections on Cohort~A while pruning dead parity and wrap-gap subtrees.
   \item \textbf{Bare-Metal Header-Only \texttt{C++20 AVX-512 ZMM16} Kernel:} Because the three-slab emptiness predicate reduces strictly to 32-bit \texttt{tnum\_step32} calls, BPFCert maps 16 register states simultaneously onto 512-bit \texttt{ZMM} registers using branchless \texttt{vpternlogd}, \texttt{vplzcntd}, and \texttt{vpsrlvd} intrinsics with masked tails and a bit-exact scalar fallback, verified at \texttt{0/120{,}015} mismatches against Go, Python, and Z3 \texttt{QF\_BV}.
-  \item \textbf{Pure-\texttt{Init} Lean~4.37.0 Proof Tower \& Zero-Axiom Per-Program Certificates:} Every core mathematical invariant is machine-checked in standalone \texttt{Init}-only Lean~4.37.0 \cite{demoura2021lean4} (\texttt{46} theorems, \texttt{9/9} failing negative controls), and the zero-dependency Go (\texttt{CGO\_ENABLED=0}) verifier emits standalone, literally zero-axiom (\texttt{does not depend on any axioms}) Lean~4.37.0 safety or counterexample certificates bound to the program's 256-bit SHA-256 digest—removing Go, C++, and Z3 from the certificate-checking TCB.
+  \item \textbf{Pure-\texttt{Init} Lean~4.37.0 Proof Tower \& Zero-Axiom Per-Program Certificates:} Every core mathematical invariant is machine-checked in standalone \texttt{Init}-only Lean~4.37.0 \cite{demoura2021lean4} (\texttt{46} theorems, \texttt{9/9} failing negative controls), and the zero-dependency Go (\texttt{CGO\_ENABLED=0}) verifier emits standalone, literally zero-axiom (\texttt{does not depend on any axioms}) Lean~4.37.0 safety or counterexample certificates bound to the program's 256-bit SHA-256 digest---removing Go, C++, and Z3 from the certificate-checking TCB.
 \end{itemize}
 
-\begin{figure}[!tb]
+\begin{figure*}[!tb]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[>=stealth, line width=0.8pt]
@@ -73,8 +72,8 @@ The Linux kernel relies on its in-kernel extended Berkeley Packet Filter (\textt
     {\sffamily\footnotesize\bfseries\color{GRGreen} Stage 3: Lean 4.37.0 Cert\\[-1pt]\scriptsize\color{GRBody} Standalone Pure-\texttt{Init} (\texttt{0} Axioms)\\[-1pt]\scriptsize\color{GRBody} \texttt{shaW0..shaW3} + Obligations};
 
   % Counterexample / Fail-Closed Sink
-  \node[draw=AnthroClay, fill=AnthroIvory, rounded corners=3pt, text width=3.25cm, align=center, inner sep=5pt] (cex) at (12.55, -0.84)
-    {\sffamily\footnotesize\bfseries\color{AnthroClay} Fail-Closed / Witness\\[-1pt]\scriptsize\color{GRBody} \texttt{UNSAFE} / \texttt{UNSUPPORTED}\\[-1pt]\scriptsize\color{GRBody} Zero-Axiom Counterexample};
+  \node[draw=AGGoldInk, fill=AGGoldSoft, rounded corners=3pt, text width=3.25cm, align=center, inner sep=5pt] (cex) at (12.55, -0.84)
+    {\sffamily\footnotesize\bfseries\color{AGGoldInk} Fail-Closed / Witness\\[-1pt]\scriptsize\color{GRBody} \texttt{UNSAFE} / \texttt{UNSUPPORTED}\\[-1pt]\scriptsize\color{GRBody} Zero-Axiom Counterexample};
 
   % Pillar II: C++20 AVX-512 Batch Kernel
   \node[draw=GRSlate, fill=GRMist, rounded corners=3pt, text width=4.0cm, align=center, inner sep=5pt] (avx) at (7.8, -2.55)
@@ -88,14 +87,14 @@ The Linux kernel relies on its in-kernel extended Berkeley Packet Filter (\textt
   \draw[->, color=GRInk] (in.east) -- (cfg.west);
   \draw[->, color=GRInk] (cfg.east) -- (ai.west);
   \draw[->, color=GRGreen] (ai.east) -- (10.35, 0) -- (10.35, 0.84) -- (lean.west);
-  \draw[->, color=AnthroClay] (ai.east) -- (10.35, 0) -- (10.35, -0.84) -- (cex.west);
+  \draw[->, color=AGGoldInk] (ai.east) -- (10.35, 0) -- (10.35, -0.84) -- (cex.west);
   \draw[<->, dashed, color=GRSlate] (ai.south) -- node[right=2pt, font=\sffamily\scriptsize, color=GRSlate]{Bit-Exact Parity} (avx.north);
   \draw[->, dashed, color=GRBlue] (meta.east) -- node[above=1pt, font=\sffamily\scriptsize, color=GRBlue]{Certifies Laws} (avx.west);
   \draw[->, dashed, color=GRBlue] (meta.north) -- (2.1, -1.35) -- (6.2, -1.35) -- (6.2, -0.95);
 \end{tikzpicture}}
 \caption{BPFCert end-to-end three-stage proof-carrying verification architecture (strictly \texttt{0~B} GPU). Stage~1 enforces fail-closed ISA and acyclic CFG validation; Stage~2 runs exact 3-slab 5-domain dead-path pruning and flow-sensitive \texttt{EqSat-AI} relational congruence with bit-exact parity against the C++20 \texttt{AVX-512 ZMM16} engine; Stage~3 emits standalone literally zero-axiom Lean~4.37.0 certificates that remove Go, C++, and Z3 from the certificate-checking TCB.}
 \label{fig:arch}
-\end{figure}
+\end{figure*}
 
 % ============================================================================
 \section{Exact 3-Slab 5-Domain Emptiness and Flow-Sensitive EqSat-AI}
@@ -137,22 +136,28 @@ Consequently, $\texttt{tnumNonEmpty}\ k\ v\ m\ \ell\ h = \texttt{true} \iff \exi
 \subsection{Constructive 3-Slab Factorization over the Full 5-Domain Register State}
 
 A Linux eBPF scalar register state combines five domains:
-\[
-  S \;=\; \bigl((v, m),\; [u_{\min}, u_{\max}],\; [s_{\min}, s_{\max}],\; [u_{32,\min}, u_{32,\max}],\; [s_{32,\min}, s_{32,\max}]\bigr),
-\]
+\begin{multline*}
+  S = \bigl((v, m),\; [u_{\min}, u_{\max}],\; [s_{\min}, s_{\max}], \\
+  [u_{32,\min}, u_{32,\max}],\; [s_{32,\min}, s_{32,\max}]\bigr),
+\end{multline*}
 where a concrete 64-bit integer $x \in [0, 2^{64}-1]$ lies in $\gamma_{5\mathrm{D}}(S)$ iff $x \in \gamma_{64}(v, m)$, $u_{\min} \le x \le u_{\max}$, $s_{\min} \le \operatorname{toSigned}_{64}(x) \le s_{\max}$, $u_{32,\min} \le x \bmod 2^{32} \le u_{32,\max}$, and $s_{32,\min} \le \operatorname{toSigned}_{32}(x \bmod 2^{32}) \le s_{32,\max}$.
 
 Even when both 64-bit \texttt{tnum\_step} and 32-bit \texttt{tnum\_step} report non-emptiness independently, the joint 5-domain intersection can still be empty. Consider $x \in [5, 2^{32}+2]$ with $x \bmod 2^{32} \in [3, 4]$ and $(v, m) = \top_{64}$: the 64-bit interval covers low words $\{5,\dots,2^{32}-1\}$ when $H = 0$ and $\{0, 1, 2\}$ when $H = 1$, jumping directly across the \emph{wrap-gap} $L \in \{3, 4\}$ (\texttt{BPFCert.T2.wrap\_gap\_jointly\_empty}).
 
 BPFCert resolves full 5-domain emptiness constructively in two exact steps:
 \begin{enumerate}
-  \item \textbf{Signed-to-Unsigned Decomposition (\texttt{splitSignedToUnsigned\_iff}):} Each $w$-bit signed interval $[s_{\min}, s_{\max}]$ partitions into at most two disjoint unsigned intervals ($[0, s_{\max}]$ and $[s_{\min}+2^w, 2^w-1]$ when $s_{\min} < 0 \le s_{\max}$, or a single interval otherwise). Intersecting with $[u_{\min}, u_{\max}]$ yields at most two 64-bit unsigned intervals $\{[A_i, B_i]\}_{i \le 2}$ and at most two 32-bit unsigned intervals $\{[a_j, b_j]\}_{j \le 2}$—at most $2 \times 2 = 4$ box pairs.
-  \item \textbf{Exact 3-Slab Factorization (\texttt{box64\_32\_nonEmpty\_iff}):} Factor any 64-bit value $x = 2^{32} H + L$ ($H, L < 2^{32}$), noting that $x \in \gamma_{64}(v, m) \iff H \in \gamma_{32}(h_v, h_m) \wedge L \in \gamma_{32}(l_v, l_m)$ (\texttt{matchesTnum64\_iff\_split32}). Writing $A = 2^{32} h_A + l_A$ and $B = 2^{32} h_B + l_B$ with $A \le B$ and $a \le b$, the feasible set in the $(H, L)$ plane partitions into either a single row ($h_A = h_B$) or three disjoint rectangular slabs ($h_A < h_B$; Figure~\ref{fig:threeslab}):
+  \item \textbf{Signed-to-Unsigned Decomposition (\texttt{splitSigned\allowbreak ToUnsigned\_\allowbreak iff}):} Each $w$-bit signed interval $[s_{\min}, s_{\max}]$ partitions into at most two disjoint unsigned intervals ($[0, s_{\max}]$ and $[s_{\min}+2^w, 2^w-1]$ when $s_{\min} < 0 \le s_{\max}$, or a single interval otherwise). Intersecting with $[u_{\min}, u_{\max}]$ yields at most two 64-bit unsigned intervals $\{[A_i, B_i]\}_{i \le 2}$ and at most two 32-bit unsigned intervals $\{[a_j, b_j]\}_{j \le 2}$---at most $2 \times 2 = 4$ box pairs.
+  \item \textbf{Exact 3-Slab Factorization (\texttt{box64\_\allowbreak 32\_\allowbreak nonEmpty\_\allowbreak iff}):} Factor any 64-bit value $x = 2^{32} H + L$ ($H, L < 2^{32}$), noting that $x \in \gamma_{64}(v, m) \iff H \in \gamma_{32}(h_v, h_m) \wedge L \in \gamma_{32}(l_v, l_m)$ (\texttt{matchesTnum64\_\allowbreak iff\_\allowbreak split32}). Writing $A = 2^{32} h_A + l_A$ and $B = 2^{32} h_B + l_B$ with $A \le B$ and $a \le b$, the feasible set in the $(H, L)$ plane partitions into either a single row ($h_A = h_B$) or three disjoint rectangular slabs ($h_A < h_B$; Figure~\ref{fig:threeslab}):
   \begin{align}
-    \text{Same-Hi}\ (h_A = h_B): &\quad h_A \in \gamma_{32}(h_v, h_m) \;\wedge\; \gamma_{32}(l_v, l_m) \cap [\max(l_A, a),\, \min(l_B, b)] \neq \emptyset, \nonumber \\
-    \text{Slab 1}\ (H = h_A):    &\quad h_A \in \gamma_{32}(h_v, h_m) \;\wedge\; \gamma_{32}(l_v, l_m) \cap [\max(l_A, a),\, b] \neq \emptyset, \nonumber \\
-    \text{Slab 2}\ (h_A < H < h_B): &\quad (h_A + 1 < h_B) \;\wedge\; \gamma_{32}(h_v, h_m) \cap [h_A + 1,\, h_B - 1] \neq \emptyset \;\wedge\; \gamma_{32}(l_v, l_m) \cap [a, b] \neq \emptyset, \nonumber \\
-    \text{Slab 3}\ (H = h_B):    &\quad h_B \in \gamma_{32}(h_v, h_m) \;\wedge\; \gamma_{32}(l_v, l_m) \cap [a,\, \min(l_B, b)] \neq \emptyset. \label{eq:threeslab}
+    &\text{Same-Hi}\ (h_A = h_B):\; h_A \in \gamma_{32}(h_v, h_m) \nonumber \\
+    &\quad \wedge\; \gamma_{32}(l_v, l_m) \cap [\max(l_A, a),\, \min(l_B, b)] \neq \emptyset, \nonumber \\
+    &\text{Slab 1}\ (H = h_A):\; h_A \in \gamma_{32}(h_v, h_m) \nonumber \\
+    &\quad \wedge\; \gamma_{32}(l_v, l_m) \cap [\max(l_A, a),\, b] \neq \emptyset, \nonumber \\
+    &\text{Slab 2}\ (h_A < H < h_B):\; (h_A + 1 < h_B) \nonumber \\
+    &\quad \wedge\; \gamma_{32}(h_v, h_m) \cap [h_A + 1,\, h_B - 1] \neq \emptyset \nonumber \\
+    &\quad \wedge\; \gamma_{32}(l_v, l_m) \cap [a, b] \neq \emptyset, \nonumber \\
+    &\text{Slab 3}\ (H = h_B):\; h_B \in \gamma_{32}(h_v, h_m) \nonumber \\
+    &\quad \wedge\; \gamma_{32}(l_v, l_m) \cap [a,\, \min(l_B, b)] \neq \emptyset. \label{eq:threeslab}
   \end{align}
 \end{enumerate}
 
@@ -160,7 +165,7 @@ BPFCert resolves full 5-domain emptiness constructively in two exact steps:
 For every well-formed 5-domain state $S$ (\texttt{RegState5D.WellFormed}), $\texttt{reg5DNonEmpty}(S) = \texttt{true} \iff \exists x \in [0, 2^{64}-1],\; x \in \gamma_{5\mathrm{D}}(S)$ (\texttt{reg5DNonEmpty\_iff}). Moreover, the decision procedure is constructive: whenever \texttt{true}, taking the 32-bit \texttt{tnum\_step} witnesses $(H^*, L^*)$ from the first satisfied slab directly yields a concrete 64-bit witness $x^* = 2^{32} H^* + L^* \in \gamma_{5\mathrm{D}}(S)$ (verified in Go \texttt{Box64\_32Witness} and proved in Z3 \texttt{QF\_BV(64)}).
 \end{theorem}
 
-\begin{figure}[!tb]
+\begin{figure*}[!tb]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[>=stealth, line width=0.8pt]
@@ -192,11 +197,11 @@ For every well-formed 5-domain state $S$ (\texttt{RegState5D.WellFormed}), $\tex
       {Slab 2\\[-1pt]$[h_A{+}1, h_B{-}1] \times [a, b]$};
 
     % Slab 3: H = h_B, L in [a, min(l_B, b)]
-    \draw[line width=3.0pt, color=AnthroClay] (1.95, 2.72) -- (3.85, 2.72);
+    \draw[line width=3.0pt, color=AGVioletInk] (1.95, 2.72) -- (3.85, 2.72);
     \draw[dotted, color=GRMuted] (0.55, 2.72) -- (1.95, 2.72);
     \node[left, font=\sffamily\scriptsize, text=GRInk] at (0.52, 2.72) {$h_B$};
     \node[above, font=\sffamily\scriptsize, text=GRInk] at (3.85, 2.75) {$l_B$};
-    \node[right, font=\sffamily\scriptsize\bfseries, text=AnthroClay] at (5.00, 2.72) {Slab 3};
+    \node[right, font=\sffamily\scriptsize\bfseries, text=AGVioletInk] at (5.00, 2.72) {Slab 3};
   \end{scope}
 
   % Right Panel: Concrete 64/32 Wrap-Gap Empty Proof
@@ -206,11 +211,11 @@ For every well-formed 5-domain state $S$ (\texttt{RegState5D.WellFormed}), $\tex
     \draw[->, color=GRSlate] (0.55, 0.45) -- (0.55, 3.30) node[right=2pt, font=\sffamily\scriptsize, text=GRSlate]{$H$};
 
     % Target u32 band [3, 4]
-    \fill[AnthroIvory] (2.60, 0.45) rectangle (3.75, 3.05);
-    \draw[dashed, color=AnthroClay] (2.60, 0.45) -- (2.60, 3.08);
-    \draw[dashed, color=AnthroClay] (3.75, 0.45) -- (3.75, 3.08);
-    \node[below, font=\sffamily\scriptsize\bfseries, text=AnthroClay] at (2.60, 0.42) {$3$};
-    \node[below, font=\sffamily\scriptsize\bfseries, text=AnthroClay] at (3.75, 0.42) {$4$};
+    \fill[AGGoldSoft] (2.60, 0.45) rectangle (3.75, 3.05);
+    \draw[dashed, color=AGGoldInk] (2.60, 0.45) -- (2.60, 3.08);
+    \draw[dashed, color=AGGoldInk] (3.75, 0.45) -- (3.75, 3.08);
+    \node[below, font=\sffamily\scriptsize\bfseries, text=AGGoldInk] at (2.60, 0.42) {$3$};
+    \node[below, font=\sffamily\scriptsize\bfseries, text=AGGoldInk] at (3.75, 0.42) {$4$};
 
     % Row H=0: L in [5, 2^32 - 1]
     \draw[line width=3.0pt, color=GRBlue] (4.35, 1.15) -- (6.00, 1.15);
@@ -224,8 +229,8 @@ For every well-formed 5-domain state $S$ (\texttt{RegState5D.WellFormed}), $\tex
     \node[below, font=\sffamily\scriptsize, text=GRBlueDeep] at (2.05, 2.35) {$2$};
     \node[above, font=\sffamily\scriptsize, text=GRBlueDeep] at (1.32, 2.49) {$[0, 2]$};
 
-    % Empty callout inside band [3, 4] (use text=AnthroClay so fill=white stays white!)
-    \node[draw=AnthroClay, fill=white, rounded corners=2pt, align=center, inner sep=3.5pt, font=\sffamily\scriptsize\bfseries, text=AnthroClay] at (3.18, 1.78)
+    % Empty callout inside band [3, 4]
+    \node[draw=AGGoldInk, fill=white, rounded corners=2pt, align=center, inner sep=3.5pt, font=\sffamily\scriptsize\bfseries, text=AGGoldInk] at (3.18, 1.78)
       {Void\\[-1pt]$\emptyset$};
     \node[align=center, font=\sffamily\scriptsize, text=GRSlate] at (3.40, -0.08)
       {Slab 1: $\max(5,3)>4$;\; Slab 2: $0{+}1 \not< 1$;\; Slab 3: $3 > \min(2,4)$};
@@ -233,7 +238,7 @@ For every well-formed 5-domain state $S$ (\texttt{RegState5D.WellFormed}), $\tex
 \end{tikzpicture}}
 \caption{Geometric structure of BPFCert's Exact 3-Slab 5-Domain Joint Emptiness Theorem (\texttt{BPFCert.T2.box64\_32\_nonEmpty\_iff}). (a)~Every unsigned 64/32 box pair decomposes into three independent $(H, L)$ slabs evaluated using only 32-bit \texttt{tnum\_step32} calls (reusing just 3 calls in branchless \texttt{ZMM16} SIMD). (b)~On $x \in [5, 2^{32}+2]$ with $x \bmod 2^{32} \in [3, 4]$, pairwise checks falsely pass, whereas all three slabs evaluate to \texttt{false}.}
 \label{fig:threeslab}
-\end{figure}
+\end{figure*}
 
 \subsection{Flow-Sensitive \texorpdfstring{\texttt{EqSat-AI}}{EqSat-AI} Relational Pointer Congruence and Guarded Transfers}
 
@@ -267,7 +272,7 @@ BPFCert enforces a strict epistemic separation: \textbf{Tier~1a} consists of pur
 
 Running \texttt{lean/\allowbreak VerifyAxioms.lean} audits all \textbf{46} meta-theory theorems across modules \texttt{T1}--\texttt{T4}: \textbf{9} theorems report \texttt{does not depend on any axioms} (literally empty axiom set), \textbf{4} depend strictly on $\{\texttt{propext}, \texttt{Classical.\allowbreak choice}\}$, and \textbf{33} depend strictly on the standard Lean~4 foundational subset $\{\texttt{propext}, \texttt{Classical.\allowbreak choice}, \texttt{Quot.\allowbreak sound}\}$. To guard against vacuous hypotheses or tautological specifications, \texttt{tests/\allowbreak test\_lean\_\allowbreak phase0.py} compiles \textbf{9} adversarial negative controls (\texttt{lean/neg/*.lean}) and verifies that every file exits \texttt{rc = 1} on genuine Lean kernel elaboration refutation (ruling out syntax or missing-import failures). Table~\ref{tab:lean_tower} summarizes the complete positive tower and all nine negative controls.
 
-\begin{table}[!tb]
+\begin{table*}[!tb]
 \centering
 \renewcommand{\arraystretch}{1.08}
 \caption{Complete Pure-\texttt{Init} Lean~4.37.0 Positive Tower (\texttt{T1}--\texttt{T4}, \texttt{46} audited theorems in \texttt{VerifyAxioms.lean}) and \texttt{9/9} Failing Adversarial Negative Controls (\texttt{lean/neg/*.lean}, each verified \texttt{rc = 1} kernel refutation).}
@@ -294,7 +299,7 @@ Running \texttt{lean/\allowbreak VerifyAxioms.lean} audits all \textbf{46} meta-
 \texttt{neg\_t4\_unguarded\_wrap\_pointer\_add.lean} & Omitting \texttt{no\_wrap} allows $(r_{\mathrm{base}}+14) \bmod 2^{64} \le \texttt{data\_end}$ wrap & \textbf{Refuted (\texttt{rc=1})} & Elaboration fail \\
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{table*}
 
 \subsection{Why Standalone Emitted Certificates Achieve Literally Zero Axioms}
 
@@ -315,9 +320,11 @@ Because \texttt{BPFCert.T2.\allowbreak box64\_32\_\allowbreak nonEmpty\_iff} fac
 
 The scalar \texttt{tnum\_step32\_unchecked} kernel contains two data-dependent branches (\texttt{conflict == 0} and \texttt{(v \& b) != 0}) that suffer frequent branch mispredictions on randomized register states. Our 16-lane \texttt{tnum\_step32\_zmm16} kernel eliminates all data-dependent control flow using three \texttt{vpternlogd} (\texttt{\_mm512\_ternarylogic\_epi32}) truth tables alongside \texttt{AVX-512CD} leading-zero count (\texttt{vplzcntd}) and variable shift (\texttt{vpsrlvd}):
 \begin{align*}
-  \texttt{conflict} &\;=\; \operatorname{vpternlogd}(\ell, v, m, \texttt{0x14}) = (\ell \oplus v) \mathbin{\&} \neg m, \qquad b = \texttt{0x80000000} \gg \operatorname{vplzcntd}(\texttt{conflict}), \\
-  y_{\mathrm{up}}   &\;=\; \operatorname{vpternlogd}(\ell, m_{\mathrm{hi}}, v, \texttt{0xEA}) = (\ell \mathbin{\&} m_{\mathrm{hi}}) \mathbin{|} v, \\
-  y_{\mathrm{carry}}&\;=\; \operatorname{vpternlogd}\bigl(\operatorname{vpternlogd}(\ell, m_{\mathrm{hi}}, \ell, \texttt{0xF3}) + 1,\; m_{\mathrm{hi}},\; v,\; \texttt{0xEA}\bigr),
+  \texttt{conflict} &= \operatorname{vpternlogd}(\ell, v, m, \texttt{0x14}) = (\ell \oplus v) \mathbin{\&} \neg m, \\
+  b &= \texttt{0x80000000} \gg \operatorname{vplzcntd}(\texttt{conflict}), \\
+  y_{\mathrm{up}} &= \operatorname{vpternlogd}(\ell, m_{\mathrm{hi}}, v, \texttt{0xEA}) = (\ell \mathbin{\&} m_{\mathrm{hi}}) \mathbin{|} v, \\
+  y_{\mathrm{carry}} &= \operatorname{vpternlogd}\bigl(t_{\mathrm{inc}},\; m_{\mathrm{hi}},\; v,\; \texttt{0xEA}\bigr), \\
+  t_{\mathrm{inc}} &= \operatorname{vpternlogd}(\ell, m_{\mathrm{hi}}, \ell, \texttt{0xF3}) + 1,
 \end{align*}
 blending $y_{\mathrm{up}}$, $y_{\mathrm{carry}}$, and $\ell$ via zero-branch opmask moves (\texttt{\_mm512\_mask\_mov\_epi32}). Arbitrary non-multiple-of-16 batch lengths are handled cleanly without scalar tail loops via \texttt{\_\_mmask16} masked loads and stores.
 
@@ -331,7 +338,7 @@ On top of \texttt{box64\_32\_nonempty\_zmm16}, the full 5-domain kernel \texttt{
 
 Before benchmarking, \texttt{run\_cross\_engine\_parity()} audits \textbf{120{,}015} deterministic adversarial and randomized states (seed \texttt{20261215}, including non-multiple-of-16 tail sizes \texttt{50{,}007}, \texttt{30{,}005}, \texttt{30{,}003}, ill-formed \texttt{tnum}s, wrap-gaps, overflow boundaries \texttt{0xFFFFFFFE..0xFFFFFFFF}, and signed-crossing intervals) across all five independent implementations: C++ \texttt{AVX-512}, C++ scalar, Python reference, Go \texttt{CGO\_ENABLED=0} CLI (\texttt{16{,}384} states $= 4 \times 4{,}096$), and live Z3 \texttt{QF\_BV} spot checks (\texttt{200} edge and random states). Table~\ref{tab:parity} confirms \textbf{zero bit mismatches} across every axis.
 
-\begin{table}[!tb]
+\begin{table*}[!tb]
 \centering
 \renewcommand{\arraystretch}{1.08}
 \caption{Cross-engine bit-exact parity audit (\texttt{src/bpfcert/native\_bridge.py}, seed \texttt{20261215}, strictly \texttt{0~B} GPU). Every non-multiple-of-16 batch size directly exercises \texttt{AVX-512} \texttt{\_\_mmask16} tail masking.}
@@ -350,14 +357,14 @@ Before benchmarking, \texttt{run\_cross\_engine\_parity()} audits \textbf{120{,}
 \textbf{Total Cross-Engine Parity Audit} & \textbf{120{,}015} & \textbf{16{,}384} & \textbf{200} & \textbf{0} & \textbf{0} / \textbf{0} & \textbf{0} \\
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{table*}
 
 Table~\ref{tab:simd_bench} reports interleaved quiescent microbenchmark timings (\texttt{batch\_size = 65{,}536}, 10 warmup iterations, \texttt{60} alternating scalar/AVX-512 sweeps reversing execution order on odd sweeps, \texttt{n\_boot = 5{,}000} paired bootstrap 95\% confidence intervals for the ratio of medians). Two microarchitectural effects explain the observed spread:
-(1)~\texttt{tnum\_step32\_batch} achieves \textbf{30.43$\times$}—exceeding the $16\times$ lane width—because \texttt{tnum\_step32\_zmm16} removes both unpredictable branches from scalar \texttt{tnum\_step32\_unchecked};
+(1)~\texttt{tnum\_step32\_batch} achieves \textbf{30.43$\times$}---exceeding the $16\times$ lane width---because \texttt{tnum\_step32\_zmm16} removes both unpredictable branches from scalar \texttt{tnum\_step32\_unchecked};
 (2)~conversely, \texttt{box64\_32\_nonempty\_batch} achieves \textbf{3.62$\times$} because scalar code short-circuits immediately when Slab~1 succeeds, whereas branchless \texttt{ZMM16} evaluates all three slabs across every 16-lane chunk;
 (3)~\texttt{reg5d\_nonempty\_batch} recovers \textbf{8.40$\times$} (\texttt{247.35~$\mu$s} vs.\ \texttt{2{,}077.60~$\mu$s}) by vectorizing both signed-interval splits and skipping secondary box evaluations whenever all 16 lanes already resolve or lack sign crossings.
 
-\begin{table}[!tb]
+\begin{table*}[!tb]
 \centering
 \renewcommand{\arraystretch}{1.08}
 \caption{Interleaved \texttt{C++20 AVX-512 ZMM16} vs.\ scalar batch latency (\texttt{batch\_size = 65{,}536}, \texttt{60} alternating sweeps, \texttt{n\_boot = 5{,}000} paired bootstrap 95\% CIs, \texttt{0~B} GPU; \texttt{bench/results/phase1\_audit\_report.json}).}
@@ -373,7 +380,7 @@ Table~\ref{tab:simd_bench} reports interleaved quiescent microbenchmark timings 
 \texttt{reg5d\_nonempty\_batch[65536]} & 2{,}077.60 & 2{,}400.28 & 247.35 & 380.66 & \textbf{8.40$\times$} & \texttt{[7.96$\times$, 8.74$\times$]} \\
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{table*}
 
 % ============================================================================
 \section{Sealed 3-Cohort Verification: Precision, CVEs, and Red-Team}
@@ -385,11 +392,11 @@ To prevent benchmark drift, \texttt{bench/\allowbreak run\_phase1\_audit.py} sea
 \subsection{Cohort A: Precision Ablation and Dead-Path Pruning (\texorpdfstring{\texttt{14}}{14} Programs)}
 
 We ablate the Go verifier (\texttt{go/internal/ebpf/verifier.go}) across three exact modes on Cohort~A (\texttt{XDP}, \texttt{Cilium}, 3-hop \texttt{TLV}, BPF ring-buffer, and \texttt{ALU32} programs):
-(i)~\textbf{Baseline}: non-relational pointer tracking plus Linux's pre-\cite{vishwanatha2026tnumstep} pairwise emptiness check (\texttt{NaiveNonEmpty});
+(i)~\textbf{Baseline}: non-relational pointer tracking plus Linux's pairwise emptiness check prior to ref.~\citenum{vishwanatha2026tnumstep} (\texttt{NaiveNonEmpty});
 (ii)~\textbf{\texttt{tnum\_step} + 3-Slab}: exact 5-domain emptiness pruning with non-relational pointers; and
 (iii)~\textbf{BPFCert Full}: \texttt{tnum\_step} + 3-Slab + flow-sensitive \texttt{EqSat-AI}.
 
-\begin{table}[!tb]
+\begin{table*}[!tb]
 \centering
 \renewcommand{\arraystretch}{1.06}
 \caption{Cohort~A per-program ablation across \texttt{14} safe eBPF workloads (\texttt{bench/results/phase1\_audit\_report.json}). Baseline suffers \texttt{8} false rejections (\texttt{6/14} SAFE); \texttt{tnum\_step}+3-Slab fixes the \texttt{a08} wrap-gap and halves \texttt{a07} states (\texttt{41}$\to$\texttt{20}); BPFCert Full achieves \texttt{14/14} SAFE (\texttt{0} false rejections) with \texttt{14/14} standalone zero-axiom Lean~4.37.0 certificates.}
@@ -422,7 +429,7 @@ We ablate the Go verifier (\texttt{go/internal/ebpf/verifier.go}) across three e
 \begin{minipage}{\textwidth}\raggedright\footnotesize\color{GRSlate}
 $^*$Apples-to-apples state totals on the 6 both-SAFE programs (\texttt{a05, a06, a07, a10, a11, a13}: \texttt{112} $\to$ \texttt{91}, \texttt{18.75\%} reduction; overall raw totals \texttt{215} baseline vs.\ \texttt{243} full reflect baseline short-circuiting early on its 8 false rejections). $^\dagger$Includes \texttt{1} 64/32 wrap-gap pruned by the 3-slab theorem.
 \end{minipage}
-\end{table}
+\end{table*}
 
 As Table~\ref{tab:cohort_a} shows, baseline non-relational verification accepts only \texttt{6/14} programs (\texttt{8} false rejections). Enabling \texttt{tnum\_step} + 3-Slab alone cures \texttt{a08\_dead\_path\_wrap\_gap\_cascade} (pruning an unreachable OOB branch hidden behind a 64/32 wrap-gap) and reduces explored states on \texttt{a07\_dead\_path\_parity\_cascade} from \texttt{41} to \texttt{20} (\textbf{51.22\%} state reduction, \texttt{6} dead parity branches pruned). Adding flow-sensitive \texttt{EqSat-AI} eliminates the remaining \texttt{7} multi-hop alias false rejections (\texttt{20} accesses proved via transitive relational congruence), reaching \textbf{14/14 SAFE} at Go verification latency \texttt{p50 = 10.44~$\mu$s} (\texttt{p95 = 31.94~$\mu$s}). All \texttt{14/14} emitted Lean~4.37.0 certificates pass standalone zero-axiom and SHA-256 hash-binding checks with \texttt{p50 = 588.23~ms}, \texttt{p95 = 667.14~ms}, and \texttt{max = 674.11~ms} ($< 2{,}000\text{~ms}$).
 
@@ -430,7 +437,7 @@ As Table~\ref{tab:cohort_a} shows, baseline non-relational verification accepts 
 
 \texttt{src/bpfcert/z3\_cve\_oracle.py} encodes both the historical buggy Linux kernel abstract transfer model and BPFCert's cured transfer model for eight vulnerability classes in exact 64-bit Z3 \texttt{QF\_BV}. For all \textbf{8/8} classes (Table~\ref{tab:cohort_b}), Z3 synthesizes a concrete 64-bit exploit witness (\texttt{sat}) on the buggy model, proves universal absence of escape (\texttt{unsat}) on the cured model, matches \textbf{8/8} cured regression checks in the Go CLI (\texttt{bpfcert audit-cves}), and compiles all eight witnesses into a single standalone literally zero-axiom Lean~4.37.0 bundle (\texttt{552.88~ms}).
 
-\begin{table}[!tb]
+\begin{table*}[!tb]
 \centering
 \renewcommand{\arraystretch}{1.06}
 \caption{Cohort~B historical Linux eBPF verifier CVE audit (\texttt{8/8} classes; \texttt{src/bpfcert/z3\_cve\_oracle.py}). Every buggy model yields a concrete 64-bit Z3 exploit witness (\texttt{sat}); every cured model is universally proved sound (\texttt{unsat}) and verified by Go regressions plus a zero-axiom Lean~4.37.0 witness bundle (\texttt{552.88~ms}).}
@@ -451,13 +458,13 @@ As Table~\ref{tab:cohort_a} shows, baseline non-relational verification accepts 
 \texttt{SHIFT-GE64-UB} & Shift $\ge 64$ x86-64 JIT vs.\ model UB $\to$ fail-closed $s < 64$ / $s < 32$ & \texttt{sat} & \texttt{unsat} & Pass & Yes \\
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{table*}
 
 \subsection{Cohort C: Adversarial Attacks, Tamper Resistance \& Combined Confusion Matrix}
 
 Cohort~C tests \textbf{16} adversarial attacks spanning off-by-one packet OOB, 64-bit pointer wrap-around, \texttt{CVE-2020-8835} 32-bit-guarded map OOB, unmasked Spectre-v1 speculative map indexing, nullable pointer arithmetic and dereference, stack underflow and overflow outside $[-512, 0)$, division by zero, uninitialized register reads, backward CFG loops, shift UB, unmodeled opcodes and helpers, read-only \texttt{R10} corruption, and forged Lean certificate tampering (Table~\ref{tab:cohort_c}).
 
-\begin{table}[!tb]
+\begin{table*}[!tb]
 \centering
 \renewcommand{\arraystretch}{1.06}
 \caption{Cohort~C adversarial red-team suite (\texttt{16/16} caught, \texttt{0} false negatives) and combined Cohorts~A+B+C confusion matrix (\texttt{TP=22, FP=0, TN=24, FN=0}; \texttt{100.0\%} accuracy, \texttt{0.0\%} security FNR).}
@@ -481,7 +488,7 @@ Cohort~C tests \textbf{16} adversarial attacks spanning off-by-one packet OOB, 6
 \texttt{c16\_forged\_cert\_tamper} & Hash mismatch + OOB obligation tamper & \textbf{Rejected (\texttt{rc} $\neq$ 0)} & --- & Yes (Both) \\
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{table*}
 
 Every bytecode attack (\texttt{c01}--\texttt{c15}) is blocked and emits a standalone zero-axiom Lean~4.37.0 counterexample certificate (\texttt{501.55}--\texttt{664.50~ms}); unmodeled opcodes and helpers (\texttt{c13}, \texttt{c14}) return explicit \texttt{UNSUPPORTED\_\allowbreak FAIL\_CLOSED} (CLI exit code \texttt{2}); and \texttt{c16\_forged\_\allowbreak cert\_tamper} confirms both digest-substitution detection (\texttt{hash\_tamper\_\allowbreak caught = true}) and Lean kernel rejection of tampered OOB access bounds (\texttt{obligation\_tamper\_\allowbreak caught = true}). Across all three cohorts combined (\texttt{46} classification instances: \texttt{14} safe Cohort~A + \texttt{8} cured Cohort~B vs.\ \texttt{8} buggy Cohort~B + \texttt{16} Cohort~C attacks), BPFCert attains \textbf{\texttt{TP = 22, FP = 0, TN = 24, FN = 0}} (\textbf{100.0\%} accuracy, \textbf{0.0\%} attack false-negative rate, \textbf{0.0\%} safe false-rejection rate).
 
@@ -492,50 +499,33 @@ Every bytecode attack (\texttt{c01}--\texttt{c15}) is blocked and emits a standa
 
 \begin{jdcallout}{Honest Engineering \& Formal Scope Boundaries (\texttt{v1.0.0})}
 \begin{enumerate}
-  \item \textbf{Modeled eBPF ISA and Acyclic CFG Subset:} BPFCert models \textbf{69} core eBPF opcodes (64/32-bit ALU, \texttt{LDX\_MEM}/\texttt{STX\_MEM} at 1/2/4/8~B, 64/32-bit jumps, \texttt{CALL}, \texttt{EXIT}) and \textbf{5} Linux BPF helpers (\texttt{map\_lookup\_elem}, \texttt{ktime\_get\_ns}, \texttt{get\_prandom\_u32}, \texttt{ringbuf\_reserve}, \texttt{ringbuf\_submit}) over acyclic CFGs (unrolled bounded loops only; backward CFG edges fail closed via 3-color DFS) with a \texttt{maxExploredStates = 8{,}192} cap. Unmodeled kernel features—including \texttt{bpf\_loop} iterators, BPF-to-BPF subprograms, kfuncs, dynptrs, spinlocks, atomics, and tail calls—return \texttt{UNSUPPORTED\_FAIL\_CLOSED} rather than unsoundly assuming safety.
+  \item \textbf{Modeled eBPF ISA and Acyclic CFG Subset:} BPFCert models \textbf{69} core eBPF opcodes (64/32-bit ALU, \texttt{LDX\_MEM}/\texttt{STX\_MEM} at 1/2/4/8~B, 64/32-bit jumps, \texttt{CALL}, \texttt{EXIT}) and \textbf{5} Linux BPF helpers (\texttt{map\_lookup\_elem}, \texttt{ktime\_get\_ns}, \texttt{get\_prandom\_u32}, \texttt{ringbuf\_reserve}, \texttt{ringbuf\_submit}) over acyclic CFGs (unrolled bounded loops only; backward CFG edges fail closed via 3-color DFS) with a \texttt{maxExploredStates = 8{,}192} cap. Unmodeled kernel features---including \texttt{bpf\_loop} iterators, BPF-to-BPF subprograms, kfuncs, dynptrs, spinlocks, atomics, and tail calls---return \texttt{UNSUPPORTED\_FAIL\_CLOSED} rather than unsoundly assuming safety.
   \item \textbf{Certificate Trust Boundary vs.\ Full Kernel Semantics:} Standalone zero-axiom Lean~4.37.0 certificates verify the emitted proof obligations (memory bounds, transitive \texttt{EqSat-AI} offset chains, \texttt{hi32} guards, Spectre-v1 power-of-two masks, non-zero divisors, shift bounds, dead-path \texttt{tnum\_step} / 3-slab emptiness, and 256-bit program SHA-256 binding) rather than a full mechanized operational semantics of Linux's ELF loader or native x86-64/arm64 JIT compilers (which remain orthogonal and complementary, e.g., \texttt{Jitterbug} \cite{nelson2020jitterbug}).
   \item \textbf{Relational Scope and Single-Pass \texttt{BoundsSync}:} \texttt{EqSat-AI} certifies monotonic wrap-free constant packet offset chains up to \texttt{MaxSafePacketOffset = 0xFFFF} (rejecting variable packet offsets as \texttt{PTR\_WRAP\_UNPROVED}). Map-value pointers track non-relational worst-case offsets (\texttt{PtrOff + rhs.Umax <= MapSize}) rather than general relational zones (\texttt{PREVAIL} \cite{gershuni2019prevail}), and \texttt{BoundsSync} executes a single synchronization sweep rather than iterating all five domains to a global Kleene fixpoint.
-  \item \textbf{SIMD Dispatch and Latency Amortization:} The native C++20 SIMD path targets \texttt{AVX-512F}/\texttt{AVX-512CD} (\texttt{ZMM16}, with \texttt{AVX-512BW}/\texttt{VL} mask unpacking) plus a portable scalar fallback—there is no separate \texttt{AVX2} backend. Reported \texttt{3.62$\times$}--\texttt{30.43$\times$} speedups measure \texttt{65{,}536}-state Structure-of-Arrays batches rather than single-state Go CFG stepping (\texttt{p50 = 10.44~$\mu$s}), and standalone Lean certificate checking (\texttt{p50 = 588.23~ms}) is designed for ahead-of-time/CI or load-time admission gates rather than sub-millisecond dynamic reloads.
+  \item \textbf{SIMD Dispatch and Latency Amortization:} The native C++20 SIMD path targets \texttt{AVX-512F}/\texttt{AVX-512CD} (\texttt{ZMM16}, with \texttt{AVX-512BW}/\texttt{VL} mask unpacking) plus a portable scalar fallback---there is no separate \texttt{AVX2} backend. Reported \texttt{3.62$\times$}--\texttt{30.43$\times$} speedups measure \texttt{65{,}536}-state Structure-of-Arrays batches rather than single-state Go CFG stepping (\texttt{p50 = 10.44~$\mu$s}), and standalone Lean certificate checking (\texttt{p50 = 588.23~ms}) is designed for ahead-of-time/CI or load-time admission gates rather than sub-millisecond dynamic reloads.
   \item \textbf{Synthetic-Realistic JSON Corpus vs.\ Live ELF Binaries:} Cohorts~A--C (\texttt{14} programs, \texttt{8} CVE models, \texttt{16} attacks) are structured JSON bytecode programs modeling \texttt{XDP}/\texttt{Cilium}/ring-buffer/TLV patterns rather than raw Clang/LLVM \texttt{.o} ELF objects extracted from production kernel deployments.
 \end{enumerate}
 \end{jdcallout}
 
-% ============================================================================
-\section{Reproducibility, Artifact Availability, and Disclosures}
-\label{sec:repro}
-% ============================================================================
+\begin{naturemethods}
+\begin{jdreportingcard}
+  \jdreportrow{Hardware \& Policy}{CPU-only (\texttt{CUDA\_VISIBLE\_DEVICES="-1"}, \texttt{0~B} GPU); C++20 \texttt{AVX-512 ZMM16} + \texttt{CGO\_ENABLED=0} Go.}
+  \jdreportrow{Formal Proofs}{46 Pure-\texttt{Init} Lean~4.37.0 theorems (\texttt{T1}--\texttt{T4}, 9 zero-axiom), 9/9 failing negative controls (\texttt{rc=1}), and standalone zero-axiom per-program certificates.}
+  \jdreportrow{Parity \& Audits}{0/120{,}015 cross-engine bit mismatches (AVX-512, scalar, Go, Python, Z3); 60 interleaved sweeps ($N=65{,}536$, $n_{\mathrm{boot}}=5{,}000$).}
+  \jdreportrow{Security Verdict}{14/14 Cohort~A SAFE (0 FR), 8/8 CVE classes cured, 16/16 attacks caught (\texttt{TP=22, FP=0, TN=24, FN=0}; 0.0\% FNR).}
+\end{jdreportingcard}
 
-All source code, pure-\texttt{Init} Lean~4.37.0 proofs, failing negative controls, C++20 headers, zero-dependency Go CLI, Z3 CVE oracle, SHA-256 cohort manifests, and sealed audit reports are permanently archived on GitHub (\url{https://github.com/inSeas0n/bpfcert-frontier}) and Zenodo under \textbf{Version DOI} \href{https://doi.org/10.5281/zenodo.25272505}{\texttt{10.5281/\allowbreak zenodo.25272505}} and \textbf{Concept DOI} \href{https://doi.org/10.5281/zenodo.25272504}{\texttt{10.5281/\allowbreak zenodo.25272504}} \cite{endres2026bpfcert}. Every test, proof, and benchmark runs strictly on CPU (\texttt{CUDA\_VISIBLE\_\allowbreak DEVICES="-1"}, \texttt{0~B} GPU):
+\natavail{Reproducibility and drop-in loader gate}{All checks reproduce on CPU via \texttt{CGO\_ENABLED=0 go -C go build -trimpath -o ../build/bpfcert ./cmd/bpfcert}, \texttt{CGO\_ENABLED=0 go -C go test -v ./...}, \texttt{lake -d lean build \&\& lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean}, and \texttt{uv sync --extra dev \&\& uv run --no-sync python -m pytest -v \&\& uv run --no-sync bpfcert audit-cves \&\& uv run --no-sync bpfcert audit-summary}. For Python loader pipelines, \texttt{bpfcert.\allowbreak guard\_ebpf\_\allowbreak program(\allowbreak program\_dict, emit\_lean\_dir="certs/")} and \texttt{bpfcert verify program.json --emit-lean certs/} enforce fail-closed admission (exit \texttt{0=SAFE}, \texttt{1=UNSAFE}, \texttt{2=UNSUPPORTED\_\allowbreak FAIL\_CLOSED}).}
 
-\begin{tcolorbox}[enhanced, colback=GRMist, colframe=GRBorder, boxrule=0.5pt, arc=2.5pt, left=9pt, right=9pt, top=6pt, bottom=6pt]
-\ttfamily\footnotesize
-\# 1. Build native C++20 libraries (Windows: scripts/build\_native.ps1) \& zero-dep Go CLI\\
-CGO\_ENABLED=0 go -C go build -trimpath -o ../build/bpfcert ./cmd/bpfcert\\
-CGO\_ENABLED=0 go -C go test -v ./...\\[3pt]
-\# 2. Certify Lean 4.37.0 Pure-Init T1-T4 proof tower \& automated axiom audit\\
-lake -d lean build\\
-lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean\\[3pt]
-\# 3. Full Python test suite (Phase-0 Lean+Z3, Phase-1 120k parity/cohorts/CVEs, shim \& CLI)\\
-uv sync --extra dev \&\& uv run --no-sync python -m pytest -v\\
-uv run --no-sync bpfcert audit-cves \&\& uv run --no-sync bpfcert audit-summary
-\end{tcolorbox}
+\natavail{Code, proof, and data availability}{All source code, pure-\texttt{Init} Lean~4.37.0 proofs, failing negative controls, C++20 headers, zero-dependency Go CLI, Z3 CVE oracle, SHA-256 cohort manifests, and sealed audit reports are archived at \url{https://github.com/inSeas0n/bpfcert-frontier} (Zenodo Version DOI \href{https://doi.org/10.5281/zenodo.25272505}{10.5281/zenodo.25272505}; Concept DOI \href{https://doi.org/10.5281/zenodo.25272504}{10.5281/zenodo.25272504}~\cite{endres2026bpfcert}). Code is licensed under MIT (\texttt{LICENSE}), formal proofs and sealed audit data under CC0-1.0 (\texttt{LICENSE-DATA-CC0}), and this manuscript under CC-BY-4.0 (\texttt{LICENSE-DOCS-CC-BY-4.0}).}
 
-For drop-in integration into Python eBPF loader pipelines, \texttt{bpfcert.\allowbreak guard\_ebpf\_\allowbreak program(\allowbreak program\_dict, emit\_lean\_dir="certs/")} enforces fail-closed admission with optional standalone zero-axiom Lean~4.37.0 certificate compilation and SHA-256 hash-binding verification, mirrored by the CLI command \texttt{bpfcert verify program.json --emit-lean certs/} (exit codes \texttt{0 = SAFE}, \texttt{1 = UNSAFE}, \texttt{2 = UNSUPPORTED\_\allowbreak FAIL\_CLOSED}).
-
-\paragraph{Licensing.}
-Code (\texttt{include/}, \texttt{src/}, \texttt{go/}, \texttt{bench/*.py}, \texttt{scripts/}, \texttt{tests/}) is licensed under \textbf{MIT} (\texttt{LICENSE}). Formal Lean proofs, emitted certificates, and sealed audit data (\texttt{lean/}, \texttt{bench/\allowbreak manifests/}, \texttt{bench/\allowbreak results/}) are dedicated under \textbf{CC0-1.0} (\texttt{LICENSE-\allowbreak DATA-CC0}). This monograph (\texttt{paper/}) is licensed under \textbf{Creative Commons Attribution 4.0 International (CC-BY-4.0)} (\texttt{LICENSE-\allowbreak DOCS-CC-BY-4.0}).
-
-\paragraph{AI Assistance Disclosure.}
-Developed with AI assistance from \textbf{Gemini~4 Neon xHigh}; all 46 Lean~4.37.0 meta-theory theorems, 9 failing negative controls, 64-bit Z3 \texttt{QF\_BV} exploit-and-cure witnesses, emitted standalone zero-axiom Lean certificates, 120{,}015-state cross-engine parity checks, and native C++/Go/Python verification suites were machine-checked independently on CPU.
-
-\paragraph{Affiliation Disclaimer.}
-This work is independent research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, or Alphabet Inc. Any references to Gemini or Google products denote third-party tools used or evaluated; all trademarks belong to their respective owners.
+\natavail{AI assistance and affiliation disclaimer}{Developed with AI assistance from Gemini~4 Neon~xHigh; all 46 Lean~4.37.0 meta-theory theorems, 9 failing negative controls, 64-bit Z3 \texttt{QF\_BV} exploit-and-cure witnesses, emitted standalone zero-axiom Lean certificates, 120{,}015-state cross-engine parity checks, and native C++/Go/Python verification suites were independently machine-checked by the author on CPU. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. This manuscript is a self-published independent preprint; any references to Gemini or Google products denote third-party tools used or evaluated, and all trademarks belong to their respective owners.}
+\end{naturemethods}
 
 {\footnotesize
-\let\oldthebibliography\thebibliography
-\renewcommand{\thebibliography}[1]{\oldthebibliography{#1}\setlength{\itemsep}{2pt plus 0.5pt}\setlength{\parskip}{0pt}}
 \bibliographystyle{plain}
 \bibliography{references}
 }
 
+\balance
 \end{document}
