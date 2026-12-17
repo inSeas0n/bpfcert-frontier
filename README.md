@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/inSeas0n/bpfcert-frontier/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/release/inSeas0n/bpfcert-frontier?style=flat-square&color=1a73e8&label=Release" alt="Release v1.0.0"></a>
+  <a href="https://github.com/inSeas0n/bpfcert-frontier/releases/tag/v1.1.0"><img src="https://img.shields.io/github/v/release/inSeas0n/bpfcert-frontier?style=flat-square&color=1a73e8&label=Release" alt="Release v1.1.0"></a>
   <a href="https://doi.org/10.5281/zenodo.25272505"><img src="https://img.shields.io/badge/v1.0.0_DOI-10.5281%2Fzenodo.25272505-1a73e8?style=flat-square" alt="v1.0.0 DOI"></a>
   <a href="https://github.com/inSeas0n/bpfcert-frontier/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/inSeas0n/bpfcert-frontier/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT_%2F_CC0--1.0-188038?style=flat-square" alt="Licenses: MIT and CC0-1.0"></a>
@@ -19,7 +19,7 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal Verification & Silicon](https://jordanendres.com/systems) · Related: [`kernelguard-frontier`](https://github.com/inSeas0n/kernelguard-frontier) · [`dred-egglog`](https://github.com/inSeas0n/dred-egglog) · [`lattice-simd`](https://github.com/inSeas0n/lattice-simd) · [Agent Index](llms.txt) · [All Repos](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
 <!-- fleet:constellation:end -->
 
-# BPFCert (`v1.0.0`): Proof-Carrying Linux eBPF Abstract Interpreter
+# BPFCert (`v1.1.0`): Proof-Carrying Linux eBPF Abstract Interpreter
 
 **3-Stage Zero-TCB Linux eBPF Verifier (`tnum_step` + Exact 3-Slab 5-Domain + Flow-Sensitive `EqSat-AI` + Header-Only `C++20 AVX-512` + `CGO_ENABLED=0` Go + Pure-`Init` Lean 4.37.0, Strictly `0 B` GPU)**
 
@@ -77,6 +77,22 @@ Pinned by SHA-256 manifests in `bench/manifests/` and recorded in `bench/results
 | **Cohort C (`16` adversarial attacks + tamper tests)** | **`16 / 16` caught (`100.0%`, `0` FN)** + hash & obligation cert-tamper rejected · Combined (`A+B+C`): **`TP = 22, FP = 0, TN = 24, FN = 0` (`100.0%`)** |
 | **Cross-Engine Bit-Exact Parity (`120,015` states)** | **`0` mismatches** across C++ AVX-512, C++ scalar, Go, Python, and Z3 |
 | **`C++20 AVX-512 ZMM16` vs. Scalar (`n_boot = 5,000`)** | `tnum_step32_batch[65536]`: **`30.43x`** (`10.0 us` vs `304.3 us`, CI `[28.34x, 31.11x]`) · `box64_32`: **`3.62x`** · `reg5d`: **`8.40x`** (`247.4 us` vs `2,077.6 us`) |
+
+---
+
+## v1.1.0 Go Verifier Performance (Wave G5-FrontierVNext)
+
+`v1.1.0` hardens the `CGO_ENABLED=0` Go verifier with `noscan` register files, zero-allocation state pooling, and optional `GOEXPERIMENT=simd` AVX-512 kernels (10-round ABBA vs. `v1.0.0`, Ryzen 7 9800X3D, `0` external Go deps, 100% Lean/Z3 parity):
+
+| Benchmark | `v1.0.0` (`v1`) | `v1.1.0` (`v1`) | `v1.1.0` (`v4+simd`) | Allocs (`v1.0.0 -> v1.1.0`) |
+| :--- | :---: | :---: | :---: | :---: |
+| `VerifyBranchHeavyXDPFull` | `955.8 us` | **`171.2 us` (`5.58x`)** | **`171.5 us` (`5.57x`, `p=1.83e-4`)** | `10,392 -> 50` (`1,663 KB -> 44.8 KB`) |
+| `VerifyCiliumAliasedFull` | `6.75 us` | `5.48 us` (`1.23x`) | **`5.10 us` (`1.33x`, `p=1.83e-4`)** | `65 -> 14` (`17.0 KB -> 13.0 KB`) |
+
+```bash
+# Opt-in AVX-512 build (Go 1.27+, strictly CGO_ENABLED=0, kernel32.dll-only on Windows)
+CGO_ENABLED=0 GOAMD64=v4 GOEXPERIMENT=simd go -C go build -trimpath -o ../build/bpfcert ./cmd/bpfcert
+```
 
 ---
 

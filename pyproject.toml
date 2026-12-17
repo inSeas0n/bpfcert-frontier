@@ -7,7 +7,7 @@ packages = ["src/bpfcert"]
 
 [project]
 name = "bpfcert-frontier"
-version = "1.0.0"
+version = "1.1.0"
 description = "Proof-Carrying Linux eBPF Abstract Interpreter (tnum_step + 5-Domain 3-Slab + EqSat-AI + Pure-Init Lean 4.37.0 + C++20 AVX-512 + Zero-Dep Go)"
 requires-python = ">=3.11"
 license = { text = "MIT" }
