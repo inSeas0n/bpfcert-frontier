@@ -225,7 +225,11 @@ func ValidateCFG(prog *Program) *CFGError {
 	if n == 0 {
 		return &CFGError{Verdict: VerdictUnsafe, Category: "EMPTY_PROGRAM", PC: 0, Detail: "program has 0 instructions"}
 	}
-	adj := make([][]int, n)
+	// Each eBPF instruction has at most 2 CFG successors; flat [2]int avoids N per-node slice allocs.
+	adj := make([][2]int, n)
+	for i := range adj {
+		adj[i] = [2]int{-1, -1}
+	}
 	for pc, ins := range prog.Instructions {
 		if !IsValidOpCode(ins.Op) {
 			return &CFGError{
@@ -285,7 +289,7 @@ func ValidateCFG(prog *Program) *CFGError {
 					Detail:   fmt.Sprintf("unconditional jump target %d out of [0, %d)", target, n),
 				}
 			}
-			adj[pc] = append(adj[pc], target)
+			adj[pc][0] = target
 		} else if IsBranchOp(ins.Op) {
 			target := pc + 1 + int(ins.Off)
 			fall := pc + 1
@@ -297,7 +301,8 @@ func ValidateCFG(prog *Program) *CFGError {
 					Detail:   fmt.Sprintf("branch target=%d fall=%d out of [0, %d)", target, fall, n),
 				}
 			}
-			adj[pc] = append(adj[pc], fall, target)
+			adj[pc][0] = fall
+			adj[pc][1] = target
 		} else {
 			if pc+1 >= n {
 				return &CFGError{
@@ -307,7 +312,7 @@ func ValidateCFG(prog *Program) *CFGError {
 					Detail:   "program falls off end without EXIT",
 				}
 			}
-			adj[pc] = append(adj[pc], pc+1)
+			adj[pc][0] = pc + 1
 		}
 	}
 
@@ -317,6 +322,9 @@ func ValidateCFG(prog *Program) *CFGError {
 	dfs = func(u int) *CFGError {
 		color[u] = 1
 		for _, v := range adj[u] {
+			if v < 0 {
+				break
+			}
 			if color[v] == 1 {
 				return &CFGError{
 					Verdict:  VerdictUnsafe,

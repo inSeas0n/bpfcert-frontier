@@ -124,28 +124,77 @@ type VerifyResult struct {
 	Counterexample      *Counterexample      `json:"counterexample,omitempty"`
 }
 
+type accessKey struct {
+	kind        uint8 // 1=packet, 2=map, 3=stack
+	pc          int32
+	verifiedMax uint64
+	accessOff   int64
+	accessSz    int64
+}
+
+type hi32Key struct {
+	pc   int32
+	lo64 uint64
+	hi64 uint64
+}
+
+type spectreKey struct {
+	pc       int32
+	maskBits uint32
+	mapSize  uint64
+}
+
+type deadPathKey struct {
+	pc       int32
+	kind     uint8 // 0=interval_empty, 1=tnum_step_empty, 2=wrap_gap_empty
+	u32Min   uint32
+	u32Max   uint32
+	tnumVal  uint64
+	tnumMask uint64
+	umin     uint64
+	umax     uint64
+}
+
 type absState struct {
 	pc      int
 	regs    [11]domain.RegState5D
-	egraph  *eqsat.RelEGraph
+	egraph  eqsat.RelEGraph
+	hasEG   bool
 	nextPtr int
 	// Non-relational per-register parent tracking (for baseline single-hop constant check).
 	directParent [11]int
 	directDelta  [11]int64
 }
 
-func (s *absState) clone(nextPC int) *absState {
-	c := &absState{
-		pc:           nextPC,
-		regs:         s.regs,
-		nextPtr:      s.nextPtr,
-		directParent: s.directParent,
-		directDelta:  s.directDelta,
+type statePool struct {
+	free []*absState
+}
+
+func (p *statePool) clone(src *absState, nextPC int) *absState {
+	var c *absState
+	if n := len(p.free); n > 0 {
+		c = p.free[n-1]
+		p.free = p.free[:n-1]
+	} else {
+		c = new(absState)
 	}
-	if s.egraph != nil {
-		c.egraph = s.egraph.Clone()
+	c.pc = nextPC
+	c.regs = src.regs
+	c.hasEG = src.hasEG
+	c.nextPtr = src.nextPtr
+	c.directParent = src.directParent
+	c.directDelta = src.directDelta
+	if src.hasEG {
+		src.egraph.CloneInto(&c.egraph)
+	} else {
+		c.egraph = eqsat.RelEGraph{}
 	}
 	return c
+}
+
+func (p *statePool) release(s *absState) {
+	s.egraph = eqsat.RelEGraph{}
+	p.free = append(p.free, s)
 }
 
 const maxExploredStates = 8192
@@ -186,18 +235,22 @@ func Verify(prog *Program, mode VerifyMode) VerifyResult {
 	initSt.regs[10].PtrOff = 0
 
 	if useEqSat {
-		initSt.egraph = eqsat.NewRelEGraph()
+		initSt.hasEG = true
+		eqsat.InitRelEGraph(&initSt.egraph)
 		initSt.egraph.BindFreshRoot(1, false, false)
 		initSt.egraph.BindFreshRoot(10, false, false)
 	}
 
-	worklist := []*absState{initSt}
-	seenAccess := make(map[string]bool)
-	seenDiv := make(map[int]bool)
-	seenShift := make(map[int]bool)
-	seenHi32 := make(map[string]bool)
-	seenSpectre := make(map[string]bool)
-	seenDead := make(map[string]bool)
+	worklist := make([]*absState, 1, 32)
+	worklist[0] = initSt
+	pool := statePool{free: make([]*absState, 0, 32)}
+	nIns := len(prog.Instructions)
+	seenAccess := make(map[accessKey]struct{}, 8)
+	seenDiv := make([]bool, nIns)
+	seenShift := make([]bool, nIns)
+	seenHi32 := make(map[hi32Key]struct{}, 8)
+	seenSpectre := make(map[spectreKey]struct{}, 4)
+	seenDead := make(map[deadPathKey]struct{}, 8)
 
 	failUnsafe := func(pc int, cat, reason string, ce *Counterexample) VerifyResult {
 		res.Verdict = VerdictUnsafe
@@ -228,6 +281,7 @@ func Verify(prog *Program, mode VerifyMode) VerifyResult {
 					Kind: "UNINIT_REG", PC: pc, Detail: "R0 uninitialized at EXIT",
 				})
 			}
+			pool.release(st)
 			continue
 
 		case OpCall:
@@ -331,7 +385,11 @@ func Verify(prog *Program, mode VerifyMode) VerifyResult {
 						&Counterexample{Kind: "CTX_OOB", PC: pc, VerifiedRange: 24, AccessEnd: uint64(max(0, ins.Off+ins.Size))})
 				}
 			case domain.TagPtrPacket:
-				if errRes, failed := checkPacketAccess(pc, ins.Src, base, ins.Off, ins.Size, st.egraph, useEqSat, &res, seenAccess); failed {
+				var egPtr *eqsat.RelEGraph
+				if st.hasEG {
+					egPtr = &st.egraph
+				}
+				if errRes, failed := checkPacketAccess(pc, ins.Src, base, ins.Off, ins.Size, egPtr, useEqSat, &res, seenAccess); failed {
 					return errRes
 				}
 				sc := domain.NewScalarU64Range(0, bitMaskForSize(ins.Size))
@@ -382,7 +440,11 @@ func Verify(prog *Program, mode VerifyMode) VerifyResult {
 			}
 			switch base.Tag {
 			case domain.TagPtrPacket:
-				if errRes, failed := checkPacketAccess(pc, ins.Dst, base, ins.Off, ins.Size, st.egraph, useEqSat, &res, seenAccess); failed {
+				var egPtr *eqsat.RelEGraph
+				if st.hasEG {
+					egPtr = &st.egraph
+				}
+				if errRes, failed := checkPacketAccess(pc, ins.Dst, base, ins.Off, ins.Size, egPtr, useEqSat, &res, seenAccess); failed {
 					return errRes
 				}
 			case domain.TagPtrMapValue:
@@ -533,9 +595,9 @@ func Verify(prog *Program, mode VerifyMode) VerifyResult {
 				}
 				if rhs.SpectreMasked {
 					k := rhs.SpectreMaskBits
-					key := fmt.Sprintf("%d:%d:%d", pc, k, dst.MapSize)
-					if !seenSpectre[key] {
-						seenSpectre[key] = true
+					key := spectreKey{pc: int32(pc), maskBits: uint32(k), mapSize: dst.MapSize}
+					if _, exists := seenSpectre[key]; !exists {
+						seenSpectre[key] = struct{}{}
 						res.SpectreObligations = append(res.SpectreObligations, SpectreObligation{
 							PC: pc, MaskBits: k, MapSize: dst.MapSize,
 						})
@@ -596,7 +658,7 @@ func Verify(prog *Program, mode VerifyMode) VerifyResult {
 			takenPC := pc + 1 + int(ins.Off)
 			fallPC := pc + 1
 			takenSt, takenLive, fallSt, fallLive, errRes, failed := stepCondBranch(
-				st, pc, ins, takenPC, fallPC, useExact3Slab, useEqSat, &res, seenDead, seenHi32,
+				st, &pool, pc, ins, takenPC, fallPC, useExact3Slab, useEqSat, &res, seenDead, seenHi32,
 			)
 			if failed {
 				return errRes
@@ -620,9 +682,9 @@ func stepScalarALU(
 	useExact3Slab bool,
 	useEqSat bool,
 	res *VerifyResult,
-	seenDiv map[int]bool,
-	seenShift map[int]bool,
-	seenHi32 map[string]bool,
+	seenDiv []bool,
+	seenShift []bool,
+	seenHi32 map[hi32Key]struct{},
 ) (VerifyResult, bool) {
 	dst := st.regs[ins.Dst]
 	if dst.Tag == domain.TagUninit {
@@ -809,14 +871,15 @@ func stepScalarALU(
 
 func stepCondBranch(
 	st *absState,
+	pool *statePool,
 	pc int,
 	ins Instruction,
 	takenPC, fallPC int,
 	useExact3Slab bool,
 	useEqSat bool,
 	res *VerifyResult,
-	seenDead map[string]bool,
-	seenHi32 map[string]bool,
+	seenDead map[deadPathKey]struct{},
+	seenHi32 map[hi32Key]struct{},
 ) (*absState, bool, *absState, bool, VerifyResult, bool) {
 	dst := st.regs[ins.Dst]
 	if dst.Tag == domain.TagUninit {
@@ -828,17 +891,20 @@ func stepCondBranch(
 		return nil, false, nil, false, r, true
 	}
 
-	taken := st.clone(takenPC)
-	fall := st.clone(fallPC)
-
 	// 1. Handle NULL checks on PTR_TO_MAP_VALUE_OR_NULL (CVE-2022-23222 promotion!)
 	if dst.Tag == domain.TagPtrMapValueOrNull && ins.Imm == 0 {
 		if ins.Op == OpJeqImm {
+			taken := pool.clone(st, takenPC)
+			fall := st
+			fall.pc = fallPC
 			taken.regs[ins.Dst] = domain.NewScalarConst(0)
 			fall.regs[ins.Dst].Tag = domain.TagPtrMapValue
 			return taken, true, fall, true, *res, false
 		}
 		if ins.Op == OpJneImm {
+			taken := pool.clone(st, takenPC)
+			fall := st
+			fall.pc = fallPC
 			taken.regs[ins.Dst].Tag = domain.TagPtrMapValue
 			fall.regs[ins.Dst] = domain.NewScalarConst(0)
 			return taken, true, fall, true, *res, false
@@ -857,6 +923,9 @@ func stepCondBranch(
 			return nil, false, nil, false, r, true
 		}
 		if dst.Tag == domain.TagPtrPacket && src.Tag == domain.TagPtrPacketEnd {
+			taken := pool.clone(st, takenPC)
+			fall := st
+			fall.pc = fallPC
 			switch ins.Op {
 			case OpJgtReg, OpJgeReg:
 				// Fallthrough: dst <= src (packet_end)
@@ -868,6 +937,9 @@ func stepCondBranch(
 			return taken, true, fall, true, *res, false
 		}
 		if dst.Tag == domain.TagPtrPacketEnd && src.Tag == domain.TagPtrPacket {
+			taken := pool.clone(st, takenPC)
+			fall := st
+			fall.pc = fallPC
 			switch ins.Op {
 			case OpJltReg, OpJleReg:
 				// Fallthrough: src <= dst (packet_end)
@@ -886,6 +958,9 @@ func stepCondBranch(
 		if isRegBranch(ins.Op) {
 			rhs = st.regs[ins.Src]
 			if rhs.Tag != domain.TagScalar {
+				taken := pool.clone(st, takenPC)
+				fall := st
+				fall.pc = fallPC
 				return taken, true, fall, true, *res, false
 			}
 		} else {
@@ -893,26 +968,45 @@ func stepCondBranch(
 		}
 		takenReg, fallReg := refineScalarBranch(dst, rhs, ins.Op)
 
-		takenPre := takenReg
 		takenSynced, takenLive, _ := domain.BoundsSync(takenReg, useExact3Slab)
 		if takenLive {
-			taken.regs[ins.Dst] = takenSynced
 			recordHi32IfEligible(pc, takenSynced, res, seenHi32)
 		} else {
-			recordDeadPath(pc, takenPre, res, seenDead)
+			recordDeadPath(pc, takenReg, res, seenDead)
 		}
 
-		fallPre := fallReg
 		fallSynced, fallLive, _ := domain.BoundsSync(fallReg, useExact3Slab)
 		if fallLive {
-			fall.regs[ins.Dst] = fallSynced
 			recordHi32IfEligible(pc, fallSynced, res, seenHi32)
 		} else {
-			recordDeadPath(pc, fallPre, res, seenDead)
+			recordDeadPath(pc, fallReg, res, seenDead)
 		}
-		return taken, takenLive, fall, fallLive, *res, false
+
+		if takenLive && fallLive {
+			taken := pool.clone(st, takenPC)
+			taken.regs[ins.Dst] = takenSynced
+			fall := st
+			fall.pc = fallPC
+			fall.regs[ins.Dst] = fallSynced
+			return taken, true, fall, true, *res, false
+		}
+		if takenLive {
+			st.pc = takenPC
+			st.regs[ins.Dst] = takenSynced
+			return st, true, nil, false, *res, false
+		}
+		if fallLive {
+			st.pc = fallPC
+			st.regs[ins.Dst] = fallSynced
+			return nil, false, st, true, *res, false
+		}
+		pool.release(st)
+		return nil, false, nil, false, *res, false
 	}
 
+	taken := pool.clone(st, takenPC)
+	fall := st
+	fall.pc = fallPC
 	return taken, true, fall, true, *res, false
 }
 
@@ -922,7 +1016,7 @@ func promotePacketBound(st *absState, rHi, rEnd int, useEqSat bool) {
 		// Wall H3: wrap-around not excluded -> DO NOT promote!
 		return
 	}
-	if useEqSat && st.egraph != nil {
+	if useEqSat && st.hasEG {
 		st.egraph.RecordPacketUpperBound(rHi, rEnd)
 	}
 	// Non-relational baseline: only updates rHi itself and a direct single-hop parent copy!
@@ -945,26 +1039,32 @@ func checkPacketAccess(
 	eg *eqsat.RelEGraph,
 	useEqSat bool,
 	res *VerifyResult,
-	seenAccess map[string]bool,
+	seenAccess map[accessKey]struct{},
 ) (VerifyResult, bool) {
 	if useEqSat && eg != nil {
-		proof := eg.CheckPacketAccess(baseReg, off, sz)
+		proof, chainTail, chainLen := eg.CheckPacketAccessNoChain(baseReg, off, sz)
 		if proof.Safe {
 			// Check whether baseline non-relational would have failed on this access
 			nonRelSafe := !base.PtrVarOff && base.PtrOff+off >= 0 && base.PtrOff+off+sz <= base.PtrRange
 			if !nonRelSafe {
 				res.EqSatProvedAccesses++
 			}
-			key := fmt.Sprintf("pkt:%d:%d:%d:%d", pc, proof.RootVerifiedMax, proof.RootAccessOff, sz)
-			if !seenAccess[key] {
-				seenAccess[key] = true
+			key := accessKey{
+				kind:        1,
+				pc:          int32(pc),
+				verifiedMax: uint64(proof.RootVerifiedMax),
+				accessOff:   proof.RootAccessOff,
+				accessSz:    sz,
+			}
+			if _, exists := seenAccess[key]; !exists {
+				seenAccess[key] = struct{}{}
 				res.AccessObligations = append(res.AccessObligations, AccessObligation{
 					PC:            pc,
 					Kind:          "packet",
 					VerifiedMax:   proof.RootVerifiedMax,
 					AccessOff:     proof.RootAccessOff,
 					AccessSz:      sz,
-					Chain:         proof.Chain,
+					Chain:         eg.MaterializeChain(chainTail, chainLen),
 					ProvedByEqSat: !nonRelSafe,
 				})
 			}
@@ -1028,9 +1128,15 @@ func checkPacketAccess(
 		}
 		return r, true
 	}
-	key := fmt.Sprintf("pkt:%d:%d:%d:%d", pc, base.PtrRange, base.PtrOff+off, sz)
-	if !seenAccess[key] {
-		seenAccess[key] = true
+	key := accessKey{
+		kind:        1,
+		pc:          int32(pc),
+		verifiedMax: uint64(base.PtrRange),
+		accessOff:   base.PtrOff + off,
+		accessSz:    sz,
+	}
+	if _, exists := seenAccess[key]; !exists {
+		seenAccess[key] = struct{}{}
 		res.AccessObligations = append(res.AccessObligations, AccessObligation{
 			PC:          pc,
 			Kind:        "packet",
@@ -1048,8 +1154,8 @@ func checkMapAccess(
 	off, sz int64,
 	requireSpectre bool,
 	res *VerifyResult,
-	seenAccess map[string]bool,
-	seenSpectre map[string]bool,
+	seenAccess map[accessKey]struct{},
+	seenSpectre map[spectreKey]struct{},
 ) (VerifyResult, bool) {
 	effOff := base.PtrOff + off
 	if effOff < 0 || uint64(effOff+sz) > base.MapSize {
@@ -1069,17 +1175,23 @@ func checkMapAccess(
 		return r, true
 	}
 	if requireSpectre && base.SpectreMasked {
-		key := fmt.Sprintf("%d:%d:%d", pc, base.SpectreMaskBits, base.MapSize)
-		if !seenSpectre[key] {
-			seenSpectre[key] = true
+		key := spectreKey{pc: int32(pc), maskBits: uint32(base.SpectreMaskBits), mapSize: base.MapSize}
+		if _, exists := seenSpectre[key]; !exists {
+			seenSpectre[key] = struct{}{}
 			res.SpectreObligations = append(res.SpectreObligations, SpectreObligation{
 				PC: pc, MaskBits: base.SpectreMaskBits, MapSize: base.MapSize,
 			})
 		}
 	}
-	key := fmt.Sprintf("map:%d:%d:%d:%d", pc, base.MapSize, effOff, sz)
-	if !seenAccess[key] {
-		seenAccess[key] = true
+	key := accessKey{
+		kind:        2,
+		pc:          int32(pc),
+		verifiedMax: base.MapSize,
+		accessOff:   effOff,
+		accessSz:    sz,
+	}
+	if _, exists := seenAccess[key]; !exists {
+		seenAccess[key] = struct{}{}
 		res.AccessObligations = append(res.AccessObligations, AccessObligation{
 			PC:          pc,
 			Kind:        "map",
@@ -1096,7 +1208,7 @@ func checkStackAccess(
 	base domain.RegState5D,
 	off, sz int64,
 	res *VerifyResult,
-	seenAccess map[string]bool,
+	seenAccess map[accessKey]struct{},
 ) (VerifyResult, bool) {
 	effOff := base.PtrOff + off
 	// Linux eBPF stack frame covers [-512, 0).
@@ -1116,9 +1228,15 @@ func checkStackAccess(
 	}
 	// Translate [-512, 0) to positive [0, 512) for uniform Lean CertBlock!
 	normOff := effOff + 512
-	key := fmt.Sprintf("stk:%d:%d:%d", pc, normOff, sz)
-	if !seenAccess[key] {
-		seenAccess[key] = true
+	key := accessKey{
+		kind:        3,
+		pc:          int32(pc),
+		verifiedMax: 512,
+		accessOff:   normOff,
+		accessSz:    sz,
+	}
+	if _, exists := seenAccess[key]; !exists {
+		seenAccess[key] = struct{}{}
 		res.AccessObligations = append(res.AccessObligations, AccessObligation{
 			PC:          pc,
 			Kind:        "stack",
@@ -1333,19 +1451,30 @@ func refineScalarBranch(dst, rhs domain.RegState5D, op OpCode) (domain.RegState5
 	return taken, fall
 }
 
-func recordDeadPath(pc int, pre domain.RegState5D, res *VerifyResult, seenDead map[string]bool) {
+func recordDeadPath(pc int, pre domain.RegState5D, res *VerifyResult, seenDead map[deadPathKey]struct{}) {
 	res.DeadPathsPruned++
 	kind := "interval_empty"
+	var kindCode uint8
 	if domain.HasWrapGapEmpty(pre) {
 		res.WrapGapsPruned++
 		kind = "wrap_gap_empty"
+		kindCode = 2
 	} else if pre.Umin <= pre.Umax && pre.U32Min <= pre.U32Max && !domain.TnumNonEmpty64(pre.Tnum.Val, pre.Tnum.Mask, pre.Umin, pre.Umax) {
 		kind = "tnum_step_empty"
+		kindCode = 1
 	}
-	key := fmt.Sprintf("%d:%s:%d:%d:%d:%d:%d:%d",
-		pc, kind, pre.Tnum.Val, pre.Tnum.Mask, pre.Umin, pre.Umax, pre.U32Min, pre.U32Max)
-	if !seenDead[key] {
-		seenDead[key] = true
+	key := deadPathKey{
+		pc:       int32(pc),
+		kind:     kindCode,
+		u32Min:   pre.U32Min,
+		u32Max:   pre.U32Max,
+		tnumVal:  pre.Tnum.Val,
+		tnumMask: pre.Tnum.Mask,
+		umin:     pre.Umin,
+		umax:     pre.Umax,
+	}
+	if _, exists := seenDead[key]; !exists {
+		seenDead[key] = struct{}{}
 		res.DeadPathObligations = append(res.DeadPathObligations, DeadPathObligation{
 			PC:       pc,
 			Kind:     kind,
@@ -1360,14 +1489,14 @@ func recordDeadPath(pc int, pre domain.RegState5D, res *VerifyResult, seenDead m
 	}
 }
 
-func recordHi32IfEligible(pc int, st domain.RegState5D, res *VerifyResult, seenHi32 map[string]bool) {
-	if st.Tag != domain.TagScalar || st.Umin > st.Umax {
+func recordHi32IfEligible(pc int, st domain.RegState5D, res *VerifyResult, seenHi32 map[hi32Key]struct{}) {
+	if len(res.Hi32Obligations) >= 8 || st.Tag != domain.TagScalar || st.Umin > st.Umax {
 		return
 	}
 	if (st.Umin >> 32) == (st.Umax >> 32) {
-		key := fmt.Sprintf("%d:%d:%d", pc, st.Umin, st.Umax)
-		if !seenHi32[key] && len(res.Hi32Obligations) < 8 {
-			seenHi32[key] = true
+		key := hi32Key{pc: int32(pc), lo64: st.Umin, hi64: st.Umax}
+		if _, exists := seenHi32[key]; !exists {
+			seenHi32[key] = struct{}{}
 			res.Hi32Obligations = append(res.Hi32Obligations, Hi32Obligation{
 				PC: pc, Lo64: st.Umin, Hi64: st.Umax,
 			})
