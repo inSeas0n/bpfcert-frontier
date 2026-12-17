@@ -1,0 +1,352 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "BPFCert: Proof-Carrying Linux eBPF Abstract Interpreter (tnum_step + Exact 3-Slab 5-Domain + EqSat-AI + Pure-Init Lean 4.37.0 + C++20 AVX-512 + Zero-Dep Go)"
+  description: >-
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib) formalization proving all four core theorem
+    families (T1-T4, 28 curated headline theorems audited in lean/Challenge.lean, 46 audited
+    theorems in lean/VerifyAxioms.lean): tristate bitvector (tnum) Galois bounds, meet/join and
+    bitwise AND/OR/XOR transfer soundness, and universal MSB-downward tnumStepNat / tnumNonEmpty
+    soundness, minimality, and completeness across all bit widths (T1); exact signed-to-unsigned
+    interval splitting, 64-to-(hi32,lo32) tnum factorization, universal 3-slab constructive joint
+    emptiness over tnum x u64 x s64 x u32 x s32, hi32-guarded 64-to-32 projection (CVE-2020-8835
+    cure), and 64/32 wrap-gap emptiness (T2); universal carry-bracket Linux tnum_add and
+    left/right shift soundness plus CVE-2022-23222, CVE-2021-3490, CVE-2023-2163, and
+    CVE-2020-8835 guard and witness theorems (T3); and flow-sensitive wrap-free EqSat-AI XDP
+    packet-bounds and transitive offset congruence, dead-path pruning trace preservation,
+    Spectre-v1 power-of-two index masking, non-zero divisor guards, and literally zero-axiom
+    per-program safety and counterexample certificate templates (T4). Restated and axiom-pinned
+    in lean/Challenge.lean (28 audited theorems, strictly <= {propext, Classical.choice,
+    Quot.sound} with 4 zero-axiom and 1 [propext, Classical.choice], 0 sorryAx, 0 native_decide),
+    independently replayed end-to-end across 5 kernels (Lean 4.37.0, leanchecker-paranoid,
+    nanoda_bin, con-leche, con-ron) and paired with 9 failing negative controls (lean/neg/).
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT AND CC0-1.0"
+
+classification:
+  arxiv:
+    - "cs.PL"
+    - "cs.LO"
+    - "cs.CR"
+    - "cs.OS"
+  msc2020:
+    - "68V15"
+    - "68Q60"
+    - "68N30"
+    - "68M25"
+
+sources:
+  - title: "BPFCert: Proof-Carrying Linux eBPF Abstract Interpreter (tnum_step + Exact 3-Slab 5-Domain + EqSat-AI + Pure-Init Lean 4.37.0 + C++20 AVX-512 + Zero-Dep Go)"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://doi.org/10.5281/zenodo.25316889"
+    type: "article"
+    location: "Sections 2-3 (Theorems 1-3 and Table 1 Complete Pure-Init Lean 4.37.0 Positive Tower)"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: "Concept DOI: https://doi.org/10.5281/zenodo.25272504; manuscript source at paper/main.tex."
+
+related_formalizations:
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with Patrick Hayden's Palomar minimal-import Challenge.lean,
+      formalization.yaml (v0.4), and comparator.json verification convention (arXiv:2611.21749);
+      mathematically independent Linux eBPF abstract interpretation development using Pure-Init
+      Lean 4.37.0 with zero Mathlib.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon xHigh"
+      framework: "Antigravity"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning, 9/9 negative controls, standalone zero-axiom emitted certs, and agy-verify 5-kernel replay"
+      cost:
+        hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
+  notes: >-
+    Research direction, proof architecture, and verification gates were directed and reviewed by
+    Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; all Lean 4.37.0 theorems,
+    negative controls, emitted per-program certificates, and independent external kernel replays
+    (leanchecker-paranoid, nanoda_bin, con-leche, con-ron) were independently machine-checked.
+    Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or
+    officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature
+    Portfolio.
+
+status:
+  scope: >-
+    Covers 6 positive Pure-Init Lean 4.37.0 files (4 core T1-T4 proof modules, Challenge.lean,
+    and VerifyAxioms.lean; 46 audited positive theorems in VerifyAxioms.lean, 0 sorry, 0 Mathlib)
+    and 9 failing negative controls (lean/neg/). The minimal-import Challenge.lean audits all 28
+    curated headline T1-T4 theorems (4 zero-axiom, 1 [propext, Classical.choice], 23 in
+    {propext, Classical.choice, Quot.sound}; 0 sorryAx, 0 native_decide).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "lake -d lean build && agy-verify publish-audit --repos bpfcert-frontier --paranoid --palomar-ready --pretty"
+  main_results:
+    - declaration: "BPFCert.T1.tnum_contains_bounds"
+      file: "lean/TnumGaloisAndStep.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T1.tnum_meet_sound"
+      file: "lean/TnumGaloisAndStep.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T1.tnum_join_sound"
+      file: "lean/TnumGaloisAndStep.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T1.tnum_and_sound"
+      file: "lean/TnumGaloisAndStep.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T1.tnum_or_sound"
+      file: "lean/TnumGaloisAndStep.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T1.tnum_xor_sound"
+      file: "lean/TnumGaloisAndStep.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T1.tnumStepNat_spec"
+      file: "lean/TnumGaloisAndStep.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T1.tnumNonEmpty_iff"
+      file: "lean/TnumGaloisAndStep.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T2.splitSignedToUnsigned_iff"
+      file: "lean/FiveDomainThreeSlab.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T2.matchesTnum64_iff_split32"
+      file: "lean/FiveDomainThreeSlab.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T2.box64_32_nonEmpty_iff"
+      file: "lean/FiveDomainThreeSlab.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T2.reg5DNonEmpty_iff"
+      file: "lean/FiveDomainThreeSlab.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T2.proj64to32_sound"
+      file: "lean/FiveDomainThreeSlab.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T2.wrap_gap_jointly_empty"
+      file: "lean/FiveDomainThreeSlab.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T3.tnum_add_sound"
+      file: "lean/TnumArithmeticAndCVEGates.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T3.tnum_lshift_sound"
+      file: "lean/TnumArithmeticAndCVEGates.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T3.tnum_rshift_sound"
+      file: "lean/TnumArithmeticAndCVEGates.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T3.cve_2022_23222_null_check_required"
+      file: "lean/TnumArithmeticAndCVEGates.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T3.cve_2021_3490_alu32_and_bounds_sound"
+      file: "lean/TnumArithmeticAndCVEGates.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T3.cve_2023_2163_sync_nonempty_no_inversion"
+      file: "lean/TnumArithmeticAndCVEGates.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T3.concrete_cve_2020_8835_witness"
+      file: "lean/TnumArithmeticAndCVEGates.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T4.eqsat_xdp_bounds_sound"
+      file: "lean/EqSatAIAndCertTemplate.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T4.eqsat_transitive_offset_sound"
+      file: "lean/EqSatAIAndCertTemplate.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T4.dead_path_prune_sound"
+      file: "lean/EqSatAIAndCertTemplate.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T4.spectre_v1_mask_sound"
+      file: "lean/EqSatAIAndCertTemplate.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T4.div_nonzero_guard_sound"
+      file: "lean/EqSatAIAndCertTemplate.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T4.emitted_cert_xdp_eth_ip_safe"
+      file: "lean/EqSatAIAndCertTemplate.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "BPFCert.T4.emitted_counterexample_xdp_15byte_oob"
+      file: "lean/EqSatAIAndCertTemplate.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    All 28 audited T1-T4 headline theorems in lean/Challenge.lean are 100% Pure-Init Lean 4.37.0
+    (0 Mathlib, 0 sorryAx, 0 native_decide, 0 bv_decide, 0 grind), with 4 zero-axiom theorems,
+    1 theorem in {propext, Classical.choice}, and 23 theorems depending on {propext,
+    Classical.choice, Quot.sound} via standard Init tactics (omega, by_cases, BitVec/Nat.testBit)
+    in the untouched published v1.1.0 proof modules. Live 64-bit Z3 QF_BV parametric equivalence
+    for branchless O(1) bit-parallel tnum_step and 8 historical Linux eBPF verifier CVE
+    exploit/cure probes are verified separately in tests/test_lean_phase0.py and
+    src/bpfcert/z3_cve_oracle.py, while C++20 AVX-512 ZMM16 benchmarks, 120,015-state 5-way
+    parity audits, and CGO_ENABLED=0 Go cohort evaluations in bench/ are separately SHA-256
+    pinned and not claimed as Lean theorems.
+
+review:
+  status: "author-verified"
+  notes: >-
+    Verified end-to-end via Pure-Init Lean 4.37.0 Lake build (25 jobs, 0 sorry), strict
+    Challenge.lean #guard_msgs exact axiom pinning (28/28 headline theorems <= {propext,
+    Classical.choice, Quot.sound}), VerifyAxioms.lean full 46/46 theorem audit, isolated
+    temp-file T2-HN1 axiom-pollution rejection test, 9/9 failing negative controls (lean/neg/),
+    CPU-only Phase-0 pytest regression suite (0 B GPU), and agy-verify publish-audit --paranoid
+    --palomar-ready --check-ux passing all 5 kernels (lean-kernel-challenge,
+    leanchecker-paranoid, nanoda_bin, con-leche, con-ron).
+
+alignment:
+  namespace: "BPFCert"
+  statements:
+    - source: "Paper Theorem T1 (Tristate Bitvector Galois Bounds, Bitwise Transfers & Exact tnum_step)"
+      lean: "BPFCert.T1.{tnum_contains_bounds,tnum_meet_sound,tnum_join_sound,tnum_and_sound,tnum_or_sound,tnum_xor_sound,tnumStepNat_spec,tnumNonEmpty_iff}"
+      file: "lean/TnumGaloisAndStep.lean"
+      status: "Proved"
+    - source: "Paper Theorem T2 (Signed-to-Unsigned Split, 3-Slab 5-Domain Emptiness & hi32 Projection)"
+      lean: "BPFCert.T2.{splitSignedToUnsigned_iff,matchesTnum64_iff_split32,box64_32_nonEmpty_iff,reg5DNonEmpty_iff,proj64to32_sound,wrap_gap_jointly_empty}"
+      file: "lean/FiveDomainThreeSlab.lean"
+      status: "Proved"
+    - source: "Paper Theorem T3 (Universal Linux tnum_add/Shift Soundness & Historical CVE Guards)"
+      lean: "BPFCert.T3.{tnum_add_sound,tnum_lshift_sound,tnum_rshift_sound,cve_2022_23222_null_check_required,cve_2021_3490_alu32_and_bounds_sound,cve_2023_2163_sync_nonempty_no_inversion,concrete_cve_2020_8835_witness}"
+      file: "lean/TnumArithmeticAndCVEGates.lean"
+      status: "Proved"
+    - source: "Paper Theorem T4 (Flow-Sensitive EqSat-AI Bounds, Dead-Path Pruning & Zero-Axiom Cert Templates)"
+      lean: "BPFCert.T4.{eqsat_xdp_bounds_sound,eqsat_transitive_offset_sound,dead_path_prune_sound,spectre_v1_mask_sound,div_nonzero_guard_sound,emitted_cert_xdp_eth_ip_safe,emitted_counterexample_xdp_15byte_oob}"
+      file: "lean/EqSatAIAndCertTemplate.lean"
+      status: "Proved"

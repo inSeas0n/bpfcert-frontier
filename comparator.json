@@ -1,0 +1,71 @@
+{
+  "schema_version": "palomar-comparator-v1",
+  "challenge_module": "Challenge",
+  "solution_module": "EqSatAIAndCertTemplate",
+  "theorem_names": [
+    "BPFCert.T1.tnum_contains_bounds",
+    "BPFCert.T1.tnum_meet_sound",
+    "BPFCert.T1.tnum_join_sound",
+    "BPFCert.T1.tnum_and_sound",
+    "BPFCert.T1.tnum_or_sound",
+    "BPFCert.T1.tnum_xor_sound",
+    "BPFCert.T1.tnumStepNat_spec",
+    "BPFCert.T1.tnumNonEmpty_iff",
+    "BPFCert.T2.splitSignedToUnsigned_iff",
+    "BPFCert.T2.matchesTnum64_iff_split32",
+    "BPFCert.T2.box64_32_nonEmpty_iff",
+    "BPFCert.T2.reg5DNonEmpty_iff",
+    "BPFCert.T2.proj64to32_sound",
+    "BPFCert.T2.wrap_gap_jointly_empty",
+    "BPFCert.T3.tnum_add_sound",
+    "BPFCert.T3.tnum_lshift_sound",
+    "BPFCert.T3.tnum_rshift_sound",
+    "BPFCert.T3.cve_2022_23222_null_check_required",
+    "BPFCert.T3.cve_2021_3490_alu32_and_bounds_sound",
+    "BPFCert.T3.cve_2023_2163_sync_nonempty_no_inversion",
+    "BPFCert.T3.concrete_cve_2020_8835_witness",
+    "BPFCert.T4.eqsat_xdp_bounds_sound",
+    "BPFCert.T4.eqsat_transitive_offset_sound",
+    "BPFCert.T4.dead_path_prune_sound",
+    "BPFCert.T4.spectre_v1_mask_sound",
+    "BPFCert.T4.div_nonzero_guard_sound",
+    "BPFCert.T4.emitted_cert_xdp_eth_ip_safe",
+    "BPFCert.T4.emitted_counterexample_xdp_15byte_oob"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true,
+  "lake_dir": "lean",
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "challenge_file": "lean/Challenge.lean",
+  "comparator_hash": "24412267f062bbc30fb92298e8b77a444ce25966d03a386e8b7eaf629300b05e",
+  "file_sha256": {
+    "lean/Challenge.lean": "65a3d00d23d2e43c2d4522db843ce5f265f03e2cd3297cf0e30552f87dc707a2",
+    "lean/TnumGaloisAndStep.lean": "bb044bf7b917a06d19c2b8bec72124a29c116950329fc0a366af4d13873ab680",
+    "lean/FiveDomainThreeSlab.lean": "0271d3fe0c7a501b87ad9e1838b5eecff2b7f89a8335b0d7f1eddf154d177af7",
+    "lean/TnumArithmeticAndCVEGates.lean": "0cb74a0647dbf30942d992ffdd30d484c4b07f3fd741051016ca127ea0259676",
+    "lean/EqSatAIAndCertTemplate.lean": "8a5e2c77496e970c84bbb092949ab3891862958da1b6460b85e2f2ff4ee1e2dd",
+    "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
+    "lean/lakefile.toml": "dbc36e2c0c532482f986c88681116e6933531b1030c573c30e3861171dc79f07",
+    "lean/lake-manifest.json": "af9706f222402c70f52323d353625005ad6f997dc55ee276ce5dc3f51906b094"
+  },
+  "paranoid_kernel_receipt": {
+    "lean_check_level": "KERNEL_PARANOID",
+    "kernels_passed": [
+      "con-leche",
+      "con-ron",
+      "lean-kernel-challenge",
+      "leanchecker-paranoid",
+      "nanoda_bin"
+    ],
+    "kernels_skipped": [
+      "lean4lean:incompatible_olean_header_v4.37.0"
+    ],
+    "paranoid_theorems_checked": 28,
+    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorryAx, 0 native_decide; 4 zero-axiom, 1 [propext, Classical.choice], 23 <= {propext, Classical.choice, Quot.sound}); full NDJSON export of all 28 Challenge.lean theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "verify_command": "agy-verify publish-audit --repos bpfcert-frontier --paranoid --palomar-ready --pretty"
+  }
+}

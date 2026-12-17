@@ -49,7 +49,7 @@ def _cpu_env() -> dict[str, str]:
 
 def test_lean_sources_have_zero_forbidden_constructs() -> None:
     lean_files = sorted(LEAN_DIR.glob("*.lean"))
-    assert len(lean_files) == 5, f"Expected 5 Lean files, found {lean_files}"
+    assert len(lean_files) == 6, f"Expected 6 Lean files, found {lean_files}"
     for lf in lean_files:
         text = lf.read_text(encoding="utf-8")
         # Strip line/block comments before scanning code tokens

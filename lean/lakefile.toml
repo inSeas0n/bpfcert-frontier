@@ -5,6 +5,7 @@ defaultTargets = [
   "FiveDomainThreeSlab",
   "TnumArithmeticAndCVEGates",
   "EqSatAIAndCertTemplate",
+  "Challenge",
   "VerifyAxioms"
 ]
 
@@ -19,6 +20,9 @@ name = "TnumArithmeticAndCVEGates"
 
 [[lean_lib]]
 name = "EqSatAIAndCertTemplate"
+
+[[lean_lib]]
+name = "Challenge"
 
 [[lean_lib]]
 name = "VerifyAxioms"

@@ -52,6 +52,7 @@ jobs:
         run: |
           lake -d lean build
           lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean
+          lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/Challenge.lean
 
       - name: Verify Zero-Dep Go Domain, Verifier, EqSat-AI & Lean Emitter
         run: |
