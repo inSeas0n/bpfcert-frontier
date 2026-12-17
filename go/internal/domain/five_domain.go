@@ -549,8 +549,30 @@ func Reg5DNonEmptyWithWitness(st RegState5D) (uint64, bool) {
 	if !st.Tnum.WellFormed() {
 		return 0, false
 	}
+	// O(1) exact witness fast-path: st.Tnum.Val is always in gamma(st.Tnum).
+	// If it already lies inside all 4 interval domains, it is immediately a valid witness;
+	// if st.Tnum.Mask == 0 it is the unique element of gamma(st.Tnum), so failure proves emptiness.
+	v := st.Tnum.Val
+	sv := int64(v)
+	lo := uint32(v)
+	slo := int32(lo)
+	if v >= st.Umin && v <= st.Umax &&
+		sv >= st.Smin && sv <= st.Smax &&
+		lo >= st.U32Min && lo <= st.U32Max &&
+		slo >= st.S32Min && slo <= st.S32Max {
+		return v, true
+	}
+	if st.Tnum.Mask == 0 {
+		return 0, false
+	}
 	u64Boxes, n64 := splitIntersectU64(st.Umin, st.Umax, st.Smin, st.Smax)
+	if n64 == 0 {
+		return 0, false
+	}
 	u32Boxes, n32 := splitIntersectU32(st.U32Min, st.U32Max, st.S32Min, st.S32Max)
+	if n32 == 0 {
+		return 0, false
+	}
 	for i := 0; i < n64; i++ {
 		for j := 0; j < n32; j++ {
 			if w, ok := Box64_32Witness(
@@ -736,11 +758,16 @@ func BoundsSync(st RegState5D, useExact3Slab bool) (RegState5D, bool, bool) {
 			return st, false, hi32Fired
 		}
 		// Tighten umin to exact tnum_step64(umin) when feasible (arXiv:2611.23584 precision gain!).
+		oldUmin := st.Umin
+		oldU32Min := st.U32Min
 		if stepped, ok := TnumStep64(st.Tnum.Val, st.Tnum.Mask, st.Umin); ok && stepped <= st.Umax {
 			st.Umin = stepped
 		}
 		if stepped32, ok := TnumStep32(uint32(st.Tnum.Val), uint32(st.Tnum.Mask), st.U32Min); ok && stepped32 <= st.U32Max {
 			st.U32Min = stepped32
+		}
+		if st.Umin == oldUmin && st.U32Min == oldU32Min {
+			return st, true, hi32Fired
 		}
 		return st, Reg5DNonEmpty(st), hi32Fired
 	}

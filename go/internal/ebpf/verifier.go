@@ -167,7 +167,9 @@ type absState struct {
 }
 
 type statePool struct {
-	free []*absState
+	free      []*absState
+	slab      []absState
+	nextChunk int
 }
 
 func (p *statePool) clone(src *absState, nextPC int) *absState {
@@ -176,7 +178,18 @@ func (p *statePool) clone(src *absState, nextPC int) *absState {
 		c = p.free[n-1]
 		p.free = p.free[:n-1]
 	} else {
-		c = new(absState)
+		if len(p.slab) == 0 {
+			chunk := p.nextChunk
+			if chunk < 4 {
+				chunk = 4
+			}
+			p.slab = make([]absState, chunk)
+			if chunk < 16 {
+				p.nextChunk = chunk * 2
+			}
+		}
+		c = &p.slab[0]
+		p.slab = p.slab[1:]
 	}
 	c.pc = nextPC
 	c.regs = src.regs
@@ -241,10 +254,16 @@ func Verify(prog *Program, mode VerifyMode) VerifyResult {
 		initSt.egraph.BindFreshRoot(10, false, false)
 	}
 
+	var inlineStates [4]absState
 	worklist := make([]*absState, 1, 32)
 	worklist[0] = initSt
-	pool := statePool{free: make([]*absState, 0, 32)}
+	pool := statePool{
+		free:      make([]*absState, 0, 32),
+		slab:      inlineStates[:],
+		nextChunk: 8,
+	}
 	nIns := len(prog.Instructions)
+	lastPktAccess := make([]accessKey, nIns)
 	seenAccess := make(map[accessKey]struct{}, 8)
 	seenDiv := make([]bool, nIns)
 	seenShift := make([]bool, nIns)
@@ -389,8 +408,8 @@ func Verify(prog *Program, mode VerifyMode) VerifyResult {
 				if st.hasEG {
 					egPtr = &st.egraph
 				}
-				if errRes, failed := checkPacketAccess(pc, ins.Src, base, ins.Off, ins.Size, egPtr, useEqSat, &res, seenAccess); failed {
-					return errRes
+				if checkPacketAccess(pc, ins.Src, base, ins.Off, ins.Size, egPtr, useEqSat, &res, lastPktAccess, seenAccess) {
+					return res
 				}
 				sc := domain.NewScalarU64Range(0, bitMaskForSize(ins.Size))
 				sc.UntrustedInput = true
@@ -444,8 +463,8 @@ func Verify(prog *Program, mode VerifyMode) VerifyResult {
 				if st.hasEG {
 					egPtr = &st.egraph
 				}
-				if errRes, failed := checkPacketAccess(pc, ins.Dst, base, ins.Off, ins.Size, egPtr, useEqSat, &res, seenAccess); failed {
-					return errRes
+				if checkPacketAccess(pc, ins.Dst, base, ins.Off, ins.Size, egPtr, useEqSat, &res, lastPktAccess, seenAccess) {
+					return res
 				}
 			case domain.TagPtrMapValue:
 				if errRes, failed := checkMapAccess(pc, base, ins.Off, ins.Size, prog.RequireSpectreMask, &res, seenAccess, seenSpectre); failed {
@@ -1039,8 +1058,9 @@ func checkPacketAccess(
 	eg *eqsat.RelEGraph,
 	useEqSat bool,
 	res *VerifyResult,
+	lastPktAccess []accessKey,
 	seenAccess map[accessKey]struct{},
-) (VerifyResult, bool) {
+) bool {
 	if useEqSat && eg != nil {
 		proof, chainTail, chainLen := eg.CheckPacketAccessNoChain(baseReg, off, sz)
 		if proof.Safe {
@@ -1056,7 +1076,22 @@ func checkPacketAccess(
 				accessOff:   proof.RootAccessOff,
 				accessSz:    sz,
 			}
-			if _, exists := seenAccess[key]; !exists {
+			if lastPktAccess[pc] == key {
+				return false
+			}
+			if lastPktAccess[pc].kind == 0 {
+				lastPktAccess[pc] = key
+				seenAccess[key] = struct{}{}
+				res.AccessObligations = append(res.AccessObligations, AccessObligation{
+					PC:            pc,
+					Kind:          "packet",
+					VerifiedMax:   proof.RootVerifiedMax,
+					AccessOff:     proof.RootAccessOff,
+					AccessSz:      sz,
+					Chain:         eg.MaterializeChain(chainTail, chainLen),
+					ProvedByEqSat: !nonRelSafe,
+				})
+			} else if _, exists := seenAccess[key]; !exists {
 				seenAccess[key] = struct{}{}
 				res.AccessObligations = append(res.AccessObligations, AccessObligation{
 					PC:            pc,
@@ -1068,65 +1103,61 @@ func checkPacketAccess(
 					ProvedByEqSat: !nonRelSafe,
 				})
 			}
-			return *res, false
+			return false
 		}
 		if proof.NoWrapFailed || base.PtrVarOff {
-			r := *res
-			r.Verdict = VerdictUnsafe
-			r.Category = "PTR_WRAP_UNPROVED"
-			r.Reason = fmt.Sprintf("Wall H3: packet access on R%d rejected because pointer addition lacks no_wrap proof", baseReg)
-			r.Counterexample = &Counterexample{
+			res.Verdict = VerdictUnsafe
+			res.Category = "PTR_WRAP_UNPROVED"
+			res.Reason = fmt.Sprintf("Wall H3: packet access on R%d rejected because pointer addition lacks no_wrap proof", baseReg)
+			res.Counterexample = &Counterexample{
 				Kind:    "PTR_WRAP_UNPROVED",
 				PC:      pc,
 				RBase:   math.MaxUint64 - 9,
 				Delta:   14,
 				DataEnd: 100,
-				Detail:  r.Reason,
+				Detail:  res.Reason,
 			}
-			return r, true
+			return true
 		}
-		r := *res
-		r.Verdict = VerdictUnsafe
-		r.Category = "OOB_PACKET"
-		r.Reason = fmt.Sprintf("packet OOB at pc=%d: access [%d, %d) exceeds EqSat-AI verified range %d",
+		res.Verdict = VerdictUnsafe
+		res.Category = "OOB_PACKET"
+		res.Reason = fmt.Sprintf("packet OOB at pc=%d: access [%d, %d) exceeds EqSat-AI verified range %d",
 			pc, proof.RootAccessOff, proof.RootAccessOff+sz, proof.RootVerifiedMax)
-		r.Counterexample = &Counterexample{
+		res.Counterexample = &Counterexample{
 			Kind:          "OOB_PACKET",
 			PC:            pc,
 			RBase:         1000,
 			DataEnd:       1000 + uint64(max(0, proof.RootVerifiedMax)),
 			VerifiedRange: uint64(max(0, proof.RootVerifiedMax)),
 			AccessEnd:     uint64(max(0, proof.RootAccessOff+sz)),
-			Detail:        r.Reason,
+			Detail:        res.Reason,
 		}
-		return r, true
+		return true
 	}
 
 	// Non-relational baseline packet access check
 	if base.PtrVarOff {
-		r := *res
-		r.Verdict = VerdictUnsafe
-		r.Category = "PTR_WRAP_UNPROVED"
-		r.Reason = fmt.Sprintf("non-relational packet access on variable/wrapped R%d rejected", baseReg)
-		r.Counterexample = &Counterexample{Kind: "PTR_WRAP_UNPROVED", PC: pc, RBase: math.MaxUint64 - 9, Delta: 14, DataEnd: 100, Detail: r.Reason}
-		return r, true
+		res.Verdict = VerdictUnsafe
+		res.Category = "PTR_WRAP_UNPROVED"
+		res.Reason = fmt.Sprintf("non-relational packet access on variable/wrapped R%d rejected", baseReg)
+		res.Counterexample = &Counterexample{Kind: "PTR_WRAP_UNPROVED", PC: pc, RBase: math.MaxUint64 - 9, Delta: 14, DataEnd: 100, Detail: res.Reason}
+		return true
 	}
 	if base.PtrOff+off < 0 || base.PtrOff+off+sz > base.PtrRange {
-		r := *res
-		r.Verdict = VerdictUnsafe
-		r.Category = "OOB_PACKET"
-		r.Reason = fmt.Sprintf("non-relational packet OOB at pc=%d: access [%d, %d) exceeds local range %d",
+		res.Verdict = VerdictUnsafe
+		res.Category = "OOB_PACKET"
+		res.Reason = fmt.Sprintf("non-relational packet OOB at pc=%d: access [%d, %d) exceeds local range %d",
 			pc, base.PtrOff+off, base.PtrOff+off+sz, base.PtrRange)
-		r.Counterexample = &Counterexample{
+		res.Counterexample = &Counterexample{
 			Kind:          "OOB_PACKET",
 			PC:            pc,
 			RBase:         1000,
 			DataEnd:       1000 + uint64(max(0, base.PtrRange)),
 			VerifiedRange: uint64(max(0, base.PtrRange)),
 			AccessEnd:     uint64(max(0, base.PtrOff+off+sz)),
-			Detail:        r.Reason,
+			Detail:        res.Reason,
 		}
-		return r, true
+		return true
 	}
 	key := accessKey{
 		kind:        1,
@@ -1135,7 +1166,20 @@ func checkPacketAccess(
 		accessOff:   base.PtrOff + off,
 		accessSz:    sz,
 	}
-	if _, exists := seenAccess[key]; !exists {
+	if lastPktAccess[pc] == key {
+		return false
+	}
+	if lastPktAccess[pc].kind == 0 {
+		lastPktAccess[pc] = key
+		seenAccess[key] = struct{}{}
+		res.AccessObligations = append(res.AccessObligations, AccessObligation{
+			PC:          pc,
+			Kind:        "packet",
+			VerifiedMax: base.PtrRange,
+			AccessOff:   base.PtrOff + off,
+			AccessSz:    sz,
+		})
+	} else if _, exists := seenAccess[key]; !exists {
 		seenAccess[key] = struct{}{}
 		res.AccessObligations = append(res.AccessObligations, AccessObligation{
 			PC:          pc,
@@ -1145,7 +1189,7 @@ func checkPacketAccess(
 			AccessSz:    sz,
 		})
 	}
-	return *res, false
+	return false
 }
 
 func checkMapAccess(
